@@ -27,3 +27,14 @@
 
 
 .material-actions .outline{text-decoration:none;color:var(--accent)}
+
+.release-summary{margin:8px 0 10px;line-height:1.65}
+.release-disclosure>summary{width:fit-content;max-width:100%;padding:5px 0;color:var(--muted);cursor:pointer;font-weight:600}
+.release-disclosure>summary:hover{color:inherit}
+.release-disclosure>summary:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+.release-disclosure .release-collapse,.release-disclosure[open] .release-expand{display:none}
+.release-disclosure[open] .release-collapse{display:inline}
+.release-details{padding:12px 0 0;line-height:1.65;overflow-wrap:anywhere}
+.release-details section+section{margin-top:14px}
+.release-details h4{margin:0 0 4px}
+.release-details p{margin:4px 0 8px}

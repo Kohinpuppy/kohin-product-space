@@ -70,10 +70,37 @@ function renderUpdates(body, updates) {
     const date = element("time", update.date);
     date.dateTime = update.date;
     meta.append(date, element("span", update.scope, "tag"));
-    const changes = element("ul");
-    changes.append(...update.changes.map(change => element("li", change)));
-    entry.append(meta, element("h3", update.title), changes);
-    if (update.checks) entry.append(element("p", update.checks, "release-checks"));
+    entry.append(meta, element("h3", update.title));
+    if (update.sections?.length) {
+      entry.append(element("p", update.summary, "release-summary"));
+      const disclosure = element("details", "", "release-disclosure");
+      const toggle = element("summary");
+      toggle.append(element("span", "展开完整更新", "release-expand"),
+        element("span", "收起完整更新", "release-collapse"));
+      disclosure.append(toggle);
+      const content = element("div", "", "release-details");
+      for (const section of update.sections) {
+        const block = element("section");
+        block.append(element("h4", section.heading));
+        for (const paragraph of section.paragraphs || []) {
+          block.append(element("p", paragraph));
+        }
+        if (section.items?.length) {
+          const items = element("ul");
+          items.append(...section.items.map(item => element("li", item)));
+          block.append(items);
+        }
+        content.append(block);
+      }
+      if (update.checks) content.append(element("p", update.checks, "release-checks"));
+      disclosure.append(content);
+      entry.append(disclosure);
+    } else {
+      const changes = element("ul");
+      changes.append(...update.changes.map(change => element("li", change)));
+      entry.append(changes);
+      if (update.checks) entry.append(element("p", update.checks, "release-checks"));
+    }
     entries.append(entry);
   }
   body.append(entries);

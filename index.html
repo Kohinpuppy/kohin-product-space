@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kohin 的产品空间，集中展示项目案例、产品需求文档和交互原型。">
+<title>Kohin · 产品空间</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="projects.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast"><div class="shell mast-inner"><a class="brand" href="#/"><span class="mark" aria-hidden="true">K</span> Kohin</a><nav aria-label="主导航"><a href="#/">项目库</a><button class="outline" id="add">添加项目</button></nav></div></header>
+<main class="shell" id="main">
+<section id="library">
+<section aria-labelledby="library-heading">
+<div class="toolbar"><h1 id="library-heading">产品空间 <span id="count"></span></h1><label class="search"><span class="sr">搜索项目</span><input id="search" type="search" placeholder="搜索项目…"></label></div>
+<div id="cards" class="cards"></div>
+<p id="empty" hidden>没有匹配的项目。</p>
+</section></section>
+<section id="detail" hidden></section>
+</main>
+<dialog id="editor">
+<form id="editor-form">
+<div class="dialog-title"><h2 id="editor-title">添加项目</h2><button type="button" id="close" class="outline" aria-label="关闭">关闭</button></div>
+<p>这里添加的项目保存在当前浏览器。把项目写入站点数据后，其他访问者才能看到。</p>
+<label>项目名称<input name="title" required maxlength="80"></label>
+<label>项目简介<textarea name="summary" rows="2" required maxlength="240"></textarea></label>
+<label>类别<input name="tag" maxlength="30" placeholder="例如：产品设计"></label>
+<label>产品需求文档（支持 Markdown 标题、列表和段落）<textarea name="prd" rows="5"></textarea></label>
+<label>原型链接（HTTPS，可选）<input name="prototype" type="url" placeholder="https://"></label>
+<p id="form-error" role="alert" hidden></p>
+<button class="primary" type="submit">保存项目</button>
+</form>
+</dialog>
+</body></html>

@@ -126,7 +126,7 @@ function renderDetail(project) {
     const actions = element("div", "", "material-actions");
     if (!isDocument) actions.append(element("span", "原型演示", "muted"));
     const link = element("a", isDocument ? "在新标签页阅读" : "在新标签页打开原型");
-    link.href = material.url;
+    link.href = material.previewUrl || material.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     actions.append(link);
@@ -146,7 +146,7 @@ function renderDetail(project) {
     frame.title = project.title + " · " + material.label;
     if (isDocument) frame.setAttribute("sandbox", "");
     else if (material.kind !== "owned-prototype") frame.setAttribute("sandbox", "allow-scripts");
-    frame.src = material.url;
+    frame.src = material.previewUrl || material.url;
     body.append(actions, frame);
   }
   buttons.forEach((button, index) => {

@@ -63,12 +63,14 @@ window.portfolioProjects = [
       {
         label: "PC 端原型",
         url: "./content-platform/pc.html",
+        previewUrl: "./prototype-preview.html?edition=pc",
         kind: "owned-prototype",
         downloadFilename: "内容中台-PC端原型.html"
       },
       {
         label: "APP 端原型",
         url: "./content-platform/app.html",
+        previewUrl: "./prototype-preview.html?edition=app",
         kind: "owned-prototype",
         downloadFilename: "内容中台-APP端原型.html"
       }

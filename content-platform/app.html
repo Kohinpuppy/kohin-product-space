@@ -630,7 +630,7 @@ function renderGraphicDetail(){
  ${video?card('① 下载视频，保存到相册',privateVideoHTML(pk.video)+button('下载视频',`downloadPrivateTask('${t.id}')`,!pk.video||scheduled)+`<p style="font-size:12px;line-height:1.7;color:#909399">下载后请确认视频已保存到相册，再到微信朋友圈选择视频发布。下载不会直接完成任务。</p>`):card('① 查看并保存总部图片',pictureBody+'<p class="private-save-note">点击图片可放大查看。保存由浏览器发起下载，请确认文件已保存，再自行发布朋友圈。</p>')}
  ${card('② 复制文案',`<div style="font-size:14px;line-height:1.7;white-space:pre-wrap;user-select:text">${privateEscape(replaceCopyVars(pk.copy||'',t.storeName))}</div>`+button('复制文案',`copyPrivateText('${t.id}',-1)`)+(pk.variants||[]).map((v,i)=>`<div style="font-size:12px;line-height:1.6;color:#606266;margin-top:12px">备选 ${i+1}：${privateEscape(replaceCopyVars(v,t.storeName))}</div>`+button('复制备选 '+(i+1),`copyPrivateText('${t.id}',${i})`)).join(''))}
  ${card('③ 自行发布朋友圈',`<div style="font-size:13px;line-height:1.8;color:#606266;white-space:pre-wrap">${privateEscape(pk.instructions||(video?'打开微信朋友圈，选择已保存的视频，粘贴文案后发布。':'按图片顺序发布朋友圈，配上总部提供的文案。'))}</div>${(pk.tips?.dos||[]).filter(Boolean).map(t=>`<div style="font-size:12px;color:#34a853;margin-top:6px">✓ ${privateEscape(t)}</div>`).join('')}${(pk.tips?.donts||[]).filter(Boolean).map(t=>`<div style="font-size:12px;color:#f56c6c;margin-top:6px">✗ ${privateEscape(t)}</div>`).join('')}`)}
- ${card('④ 回传发布截图',`<div style="font-size:12px;color:#909399;margin-bottom:12px">已回传 ${t.screenshots.length}/${pk.min} 张。提交即完成。</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${t.screenshots.map((im,i)=>`<div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f2f4f7">${im.id?`<img data-private-media="${privateEscape(im.id)}" style="width:100%;height:100%;object-fit:cover">`:'<span>截图</span>'}${done?'':`<button aria-label="删除截图" onclick="removePrivateScreenshot('${t.id}',${i})" style="position:absolute;right:0;top:0;border:0;color:#fff;background:#666">×</button>`}</div>`).join('')}</div>${done?`${taskResultStatusHTML(exempt?'任务已豁免':'任务已完成',t.completedAt||t.exemptionDecision?.at||'',exempt?'muted':'success')}`:(scheduled||exempting)?`<div style="padding:16px;color:#909399">${exempting?'豁免审批中，暂停计时':'尚未到下发时间'}</div>`:`<input aria-label="上传朋友圈截图" style="display:block;margin-top:16px;width:100%" type="file" accept="image/*" multiple onchange="uploadPrivateScreenshots(this,'${t.id}')">`+button('提交截图，完成任务',`submitGraphic('${t.id}')`,t.screenshots.length<pk.min)}`)}
+ ${card('④ 回传发布截图',`<div style="font-size:12px;color:#909399;margin-bottom:12px">已回传 ${t.screenshots.length}/${pk.min} 张。提交即完成。</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${t.screenshots.map((im,i)=>`<div style="position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#f2f4f7">${im.id?`<img data-private-media="${privateEscape(im.id)}" style="width:100%;height:100%;object-fit:cover">`:'<span>截图</span>'}${done||scheduled||exempting?'':`<button aria-label="删除截图" onclick="removePrivateScreenshot('${t.id}',${i})" style="position:absolute;right:0;top:0;border:0;color:#fff;background:#666">×</button>`}</div>`).join('')}</div>${done?`${taskResultStatusHTML(exempt?'任务已豁免':'任务已完成',t.completedAt||t.exemptionDecision?.at||'',exempt?'muted':'success')}`:(scheduled||exempting)?`<div style="padding:16px;color:#909399">${exempting?'豁免审批中，暂停计时':'尚未到下发时间'}</div>`:`<input aria-label="上传朋友圈截图" style="display:block;margin-top:16px;width:100%" type="file" accept="image/*" multiple onchange="uploadPrivateScreenshots(this,'${t.id}')">`+button('提交截图，完成任务',`submitGraphic('${t.id}')`,t.screenshots.length<pk.min)}`)}
  ${!done&&!scheduled&&!exempting?`<button type="button" onclick="state.exemptionModal={visible:true,taskId:'${t.id}',reason:'',recoverDate:''};render()" style="display:block;margin:12px auto;background:none;border:0;color:#3478f6">申请豁免 ›</button>`:''}</div></div>`;
 }
 
@@ -839,9 +839,10 @@ const MULTI_PROTOTYPE_SCENARIOS={
  all:{name:'服务规范确认',body:'请确认本店已阅读新服务规范。',confirmation:'已阅读新服务规范'},
  personal:{name:'培训确认 · 个人豁免样例',body:'请阅读并确认培训内容。',actor:'A'},
  store:{name:'门店布置 · 店长豁免样例',body:'请核对门店布置要求。',actor:'manager',withManager:true},
- closure:{name:'门店陈列确认 · 个人豁免关闭样例',body:'核对门店陈列后勾选确认并提交。'}
+ closure:{name:'门店陈列确认 · 个人豁免关闭样例',body:'核对门店陈列后勾选确认并提交。'},
+ approved:{name:'服务培训确认 · 个人豁免已批准样例',body:'阅读本周服务培训材料，再勾选确认并提交。',confirmation:'已阅读服务培训材料'}
 };
-function isMultiPrototypeTask(id){return /^GENERIC_MULTI_(any|all|personal|store|closure)_/.test(String(id));}
+function isMultiPrototypeTask(id){return /^GENERIC_MULTI_(any|all|personal|store|closure|approved)_/.test(String(id));}
 function multiPrototypeKey(id){return 'xc_chub_multi_example_v1:'+id;}
 function multiPrototypeTask(id,raw=readTaskStorage(multiPrototypeKey(id))){
  const scenario=Object.keys(MULTI_PROTOTYPE_SCENARIOS).find(value=>id==='GENERIC_MULTI_'+value+'_'+privateStore);
@@ -859,6 +860,14 @@ function multiPrototypeTask(id,raw=readTaskStorage(multiPrototypeKey(id))){
   completionMode:['any','closure'].includes(scenario)?'any':'all',memberWork:{},...saved,participants,exemptionManagers:[manager],name,content:{body,attachments:[]}};
  if(confirmation&&!saved){
   task.components=[{id:'check',kind:'confirm',title:'确认事项',required:true,cfg:{text:confirmation,items:[]}}];
+ }
+ if(scenario==='approved'&&!saved){
+  const at=ckNow(-2),decisionAt=ckNow(-1),reason='申请人当天在外参加培训，无法完成本次任务。';
+  const approved={requestId:'EXEMPT_DEMO_APPROVED_A',at,memberId:'A',memberName:'美体师 A',reason,status:'approved',decisionAt,decidedBy:'直属管理人'};
+  task.status='doing';
+  task.personalExemptions={A:approved};
+  task.personalExemptionHistory=[approved];
+  task.log=[{at,who:'美体师 A',act:'申请个人豁免：'+reason},{at:decisionAt,who:approved.decidedBy,act:'批准美体师 A 的个人豁免'}];
  }
  if(scenario==='closure'&&!saved){
   const at=ckNow();
@@ -896,6 +905,11 @@ function commitMultiPrototypeTask(id,change,guard){
 }
 function renderCompletionDemoProgress(t){
  const any=t?.id==='GENERIC_MULTI_any_'+privateStore,all=t?.id==='GENERIC_MULTI_all_'+privateStore;
+ if(t?.id==='GENERIC_MULTI_closure_'+privateStore){
+  const closed=t.personalExemptions?.A?.status==='closed';
+  return `<div class="app-completion-demo-progress" role="status"><strong>${closed?'门店已完成':'美体师 A 的个人豁免待审批'}</strong>
+   <p>${closed?'切回美体师 A，查看申请已关闭及关闭原因。':'切换到美体师 B，勾选确认并提交。然后切回美体师 A 查看申请结果。'}</p></div>`;
+ }
  if(!any&&!all)return '';
  const submitted=t.participants.filter(member=>t.memberWork?.[member.id]?.submittedAt);
  const remaining=t.participants.filter(member=>!t.memberWork?.[member.id]?.submittedAt);
@@ -921,6 +935,7 @@ function renderMultiPrototypeTools(t){
    <button type="button" onclick="openMultiPrototypeTask('any')">体验任一人完成</button><button type="button" onclick="openMultiPrototypeTask('all')">体验全员完成</button>
    <button type="button" onclick="openMultiPrototypeTask('personal')">体验个人豁免</button><button type="button" onclick="openMultiPrototypeTask('store')">体验店长豁免</button>
    <button type="button" onclick="openMultiPrototypeTask('closure')">体验个人豁免自动关闭</button>
+   <button type="button" onclick="openMultiPrototypeTask('approved')">查看个人豁免已批准</button>
    ${t?.id==='GENERIC_MULTI_closure_'+privateStore?`<button type="button" onclick="openMultiPrototypeTask('closure',true)">重置本例</button>`:''}
    ${t?.id==='GENERIC_MULTI_store_'+privateStore?`<button type="button" onclick="openMultiPrototypeTask('store',true)">重置本例</button>`:''}
    ${accounts?`<label>切换演示账号 <select aria-label="切换演示账号" onchange="${switchAccount}">${appTaskActors(t).map((m,i)=>`<option value="${i}" ${m.id===selected?'selected':''}>${privateEscape(m.name)}</option>`).join('')}</select></label>`:''}
@@ -1142,8 +1157,8 @@ function videoNextAction(t){return ({pending:'去拍摄',shooting:'继续拍摄'
 function openVideoExecution(tid){const t=ckTasks().find(t=>t.id===tid&&t.type==='video');if(!t)return;const route={pending:'video_detail',shooting:'video_detail',doing:'video_detail',retake:'video_detail',self_review:'self_review',awaiting_links:publicationFlowScreen(t)}[t.status]||'video_detail';goScreen(route,{taskId:tid});}
 function openVideoShot(tid,index){let t=ckTasks().find(t=>t.id===tid&&t.type==='video');if(!t||!Number.isInteger(index)||!t.snap?.shots?.[index])return;if(REC.saving||REC.recording){showToast('请先完成当前拍摄或保存');return;}if(!['pending','shooting','doing','retake'].includes(t.status)){showToast('当前阶段不能拍摄');return;}if(t.status==='retake'&&!(t.ai?.bad||[]).some(b=>b.idx===index)){showToast('该镜头无需重拍');return;}if(t.status==='pending'){t=videoTaskCommit(tid,x=>{x.status='shooting';x.log=x.log||[];x.log.push({at:ckNow(),who:'门店',act:'接收任务，开始拍摄'});},x=>x.status==='pending');if(!t){showToast('任务保存失败，请重试');return;}}if(state.screen==='shot_rec'&&state.taskId===tid&&state.shotIdx===index)return;goScreen('shot_rec',{taskId:tid,shotIdx:index,shotRecDone:false});}
 function videoShotsReady(t){return (t.snap?.shots||[]).every((sh,i)=>!sh.must||['shot','pass'].includes(t.shots?.[i]?.st))&&(t.shots||[]).some(sh=>['shot','pass'].includes(sh.st));}
-function videoShotCardsHTML(t){const isRetake=t.status==='retake';return (t.snap.shots||[]).map((sh,i)=>{const bad=(t.ai?.bad||[]).find(b=>b.idx===i),ss=t.shots?.[i]||{st:'todo'},retaken=isRetake&&bad&&retakeShotComplete(t,i),canTap=!isRetake||!!bad,status=retaken?'已重拍 · 待复审':isRetake&&bad?'需重拍':['shot','pass'].includes(ss.st)?'已拍摄':'待拍摄';return `<button type="button" class="task-panel task-shot-card video-shot-direct ${isRetake&&bad&&!retaken?'needs-retake':retaken?'retake-done':''}" data-video-shot-index="${i}" ${canTap?`onclick="openVideoShot('${t.id}',${i})"`:'disabled'}><div><b>${i+1}. ${privateEscape(sh.name)}</b><span>${isRetake&&bad?(retaken?'重新拍摄 ›':'去重拍 ›'):canTap?'拍摄 ›':'无需重拍'}</span></div><p>${privateEscape(sh.req||'按示范完成拍摄')}</p>${bad?`<p class="video-shot-reason">${retaken?'上次未通过：':'重拍原因：'}${privateEscape(bad.reason||'请重新拍摄')}</p>`:''}<footer><span>${privateEscape(status)}</span><span>${privateEscape(sh.min)}–${privateEscape(sh.max)} 秒${sh.must?'':' · 可选'}</span></footer></button>`;}).join('');}
-function videoShootingBody(t){const brief=videoTaskBrief(t),platforms=videoPublishPlatforms(t),shots=t.snap.shots||[],retake=t.status==='retake';return `<section class="task-panel video-top-requirements"><div class="video-platform-row"><h2>发布平台</h2><div class="video-platform-chips">${platforms.map(p=>`<span>${privateEscape(p)}</span>`).join('')}</div></div>${brief?`<div class="video-supplement"><h2>补充说明</h2><p>${privateEscape(brief)}</p></div>`:''}${t.snap.referenceVideo?`<button type="button" class="video-example-link" onclick="openVideoExample('${t.id}')">查看完整示范</button>`:''}</section>${taskManagementHTML(t)}${exemptionNoticeHTML(t)}<div class="video-shots-count">共 ${shots.length} 个镜头${retake?' · 只重拍不合格的镜头':'，点击镜头直接拍摄'}</div>${videoShotCardsHTML(t)}${retake?retakeSubmitHTML(t):`<button type="button" class="task-primary" ${videoShotsReady(t)?'':'disabled'} onclick="submitForAiSyncing('${t.id}')">${videoShotsReady(t)?'拍好了，提交生成视频':'拍完必拍镜头后提交'}</button>`}${exemptionActionHTML(t)}`;}
+function videoShotCardsHTML(t,readOnly=false){const isRetake=t.status==='retake';return (t.snap.shots||[]).map((sh,i)=>{const bad=(t.ai?.bad||[]).find(b=>b.idx===i),ss=t.shots?.[i]||{st:'todo'},retaken=isRetake&&bad&&retakeShotComplete(t,i),canTap=!isRetake||!!bad,status=retaken?'已重拍 · 待复审':isRetake&&bad?'需重拍':['shot','pass'].includes(ss.st)?'已拍摄':'待拍摄';const tag=readOnly?'section':'button';return `<${tag} ${readOnly?'':'type="button"'} class="task-panel task-shot-card video-shot-direct ${isRetake&&bad&&!retaken?'needs-retake':retaken?'retake-done':''}" data-video-shot-index="${i}"  ${readOnly?'':canTap?`onclick="openVideoShot('${t.id}',${i})"`:'disabled'}><div><b>${i+1}. ${privateEscape(sh.name)}</b><span>${readOnly?(sh.must?'必拍':'可选'):isRetake&&bad?(retaken?'重新拍摄 ›':'去重拍 ›'):canTap?'拍摄 ›':'无需重拍'}</span></div><p>${privateEscape(sh.req||'按示范完成拍摄')}</p>${bad?`<p class="video-shot-reason">${retaken?'上次未通过：':'重拍原因：'}${privateEscape(bad.reason||'请重新拍摄')}</p>`:''}<footer><span>${privateEscape(status)}</span><span>${privateEscape(sh.min)}–${privateEscape(sh.max)} 秒${sh.must?'':' · 可选'}</span></footer></${tag}>`;}).join('');}
+function videoShootingBody(t,readOnly=false){const brief=videoTaskBrief(t),platforms=videoPublishPlatforms(t),shots=t.snap?.shots||[],retake=t.status==='retake';return `<section class="task-panel video-top-requirements"><div class="video-platform-row"><h2>发布平台</h2><div class="video-platform-chips">${platforms.map(p=>`<span>${privateEscape(p)}</span>`).join('')}</div></div>${brief?`<div class="video-supplement"><h2>补充说明</h2><p>${privateEscape(brief)}</p></div>`:''}${t.snap?.referenceVideo?`<button type="button" class="video-example-link" onclick="openVideoExample('${t.id}')">查看完整示范</button>`:''}</section>${readOnly?'':taskManagementHTML(t)+exemptionNoticeHTML(t)}<div class="video-shots-count">共 ${shots.length} 个镜头${readOnly?'':retake?' · 只重拍不合格的镜头':'，点击镜头直接拍摄'}</div>${videoShotCardsHTML(t,readOnly)}${readOnly?'':retake?retakeSubmitHTML(t):`<button type="button" class="task-primary" ${videoShotsReady(t)?'':'disabled'} onclick="submitForAiSyncing('${t.id}')">${videoShotsReady(t)?'拍好了，提交生成视频':'拍完必拍镜头后提交'}</button>`}${readOnly?'':exemptionActionHTML(t)}`;}
 async function openVideoExample(tid){const t=ckTasks().find(t=>t.id===tid),v=t?.snap?.referenceVideo,host=document.getElementById('privateImageHost');if(!v?.id||!host)return;host.innerHTML=`<section class="private-image-viewer" role="dialog" aria-modal="true" aria-label="完整示范"><header><span>完整示范</span><button type="button" onclick="closePrivateImage()">关闭</button></header><figure><video controls playsinline data-private-media="${privateEscape(v.id)}" style="width:100%;max-height:100%"></video></figure></section>`;privateHydrate(host);}
 
 
@@ -1328,7 +1343,7 @@ function taskRecordEvents(t){
 function openTaskRecords(tid){const t=ckTasks().find(x=>x.id===tid),host=document.getElementById('privateImageHost');if(!t||!host)return;if(t.type==='video'){openVideoRecords(tid);return;}const events=taskRecordEvents(t);host.innerHTML=`<section class="video-records-view task-records-view" role="dialog" aria-modal="true" aria-label="任务记录"><header><b>任务记录</b><button type="button" onclick="closePrivateImage()">关闭</button></header><div class="video-records-body"><h3${t.termination?' style="text-decoration:line-through;opacity:.65"':''}>${privateEscape(t.name)}</h3><section><h4>操作记录</h4>${events.map(e=>`<div class="video-record-event"><time>${privateEscape(e.at)}${e.who?' · '+privateEscape(e.who):''}</time><p>${privateEscape(e.act)}</p>${e.change?`<details class="task-record-change"><summary>查看更正前后</summary><div class="task-record-version"><h5>更正前</h5>${taskRecordResponses(t,e.change.before)}</div><div class="task-record-version"><h5>更正后</h5>${taskRecordResponses(t,e.change.after)}</div></details>`:''}</div>`).join('')||'<p>暂无操作记录</p>'}</section></div></section>`;host.querySelector('header button').focus({preventScroll:true});}
 
 function openVideoRecords(tid){const t=ckTasks().find(x=>x.id===tid&&x.type==='video'),host=document.getElementById('privateImageHost');if(!t||!host)return;const detailed=Array.isArray(t.ai?.shotResults)&&t.ai.shotResults.length,m=aiWaitingModel(t),labels={waiting:'待回传',reviewing:'审核中',pass:'合格',fail:'不合格',skipped:'未提交',previous:'上轮合格'};host.innerHTML=`<section class="video-records-view" role="dialog" aria-modal="true" aria-label="任务记录"><header><b>任务记录</b><button type="button" onclick="closePrivateImage()">关闭</button></header><div class="video-records-body"><h3${t.termination?' style="text-decoration:line-through;opacity:.65"':''}>${privateEscape(t.name)}</h3>${t.ai?`<section><h4>审核结果</h4>${detailed?m.rows.map(r=>`<p>${r.idx+1}. ${privateEscape(r.name)} · ${labels[r.status]}${r.reason?'<br>'+privateEscape(r.reason):''}</p>`).join(''):`<p>${t.ai.state==='pass'?'已通过（历史汇总）':t.ai.state==='reject'?'需重拍':'等待结果'}</p>${!['ai_syncing','ai_review'].includes(t.status)?(t.ai.bad||[]).map(r=>`<p>${privateEscape(t.snap.shots[r.idx]?.name||'镜头 '+(r.idx+1))}：${privateEscape(r.reason||'需重拍')}</p>`).join(''):''}`}</section>`:''}${t.selfReviewedAt?`<section><h4>店长自审</h4><p>${privateEscape(t.selfReviewedAt)} · 已确认</p></section>`:''}${t.publicationLinks?.length?`<section><h4>发布链接</h4><p>${privateEscape(t.linksUpdatedAt||t.linksSubmittedAt||'')}</p>${t.publicationLinks.map(l=>`<p><b>${privateEscape(l.platform)}</b><br>${privateEscape(l.url)}</p>`).join('')}</section>`:''}${t.publicationHistory?.length?`<section><h4>链接更正记录</h4>${t.publicationHistory.map(h=>`<p>${privateEscape(h.supersededAt||h.updatedAt||h.submittedAt||'')}<br>${(h.links||[]).map(l=>privateEscape(l.platform)+'：'+privateEscape(l.url)).join('<br>')}</p>`).join('')}</section>`:''}${t.publicationExceptions?.length?`<section><h4>${t.publicationBlocked?'发布受阻（任务未完成）':'无法发布的平台'}</h4>${t.publicationExceptions.map(e=>`<p>${privateEscape(e.platform)}：${privateEscape(e.reason)}</p>`).join('')}</section>`:''}<section><h4>操作记录</h4>${(t.log||[]).slice().reverse().map(l=>`<div class="video-record-event"><time>${privateEscape(l.at||'')}</time><p>${privateEscape(taskRecordText(videoTaskLogText(l.act||'')))}</p></div>`).join('')||'<p>暂无操作记录</p>'}</section></div></section>`;host.querySelector('header button').focus({preventScroll:true});}
-function renderVideoDetail(){const t=ckTasks().find(x=>x.id===state.taskId);if(!t)return renderHome();const scoped=scopedTaskView(t);if(scoped)return scoped;if(t.videoClosedByOther)return `<div class="phone-scroll task-scope task-detail">${taskHeader(t.name,'已完成')}<div class="task-detail-body">${taskResultStatusHTML('任务已完成','已由 '+t.completedBy.name+' 完成','success')}</div></div>`;const shots=t.snap.shots||[],count=(t.shots||[]).filter(s=>s.st!=='todo').length,retake=retakeProgress(t),primary=videoNextAction(t),brief=videoTaskBrief(t),platforms=videoPublishPlatforms(t),status={pending:'待拍摄',shooting:'拍摄中',retake:'需要重拍',self_review:'等待确认',awaiting_links:t.publicationBlocked?'发布受阻':'等待发布链接',published:'已完成',exempt:'已豁免',exempting:'豁免审批中',scheduled:'尚未下发',cancelled:'已取消'}[t.status]||(VID_STATUS[t.status]||VID_STATUS.pending).label;
+function renderVideoDetail(){const t=ckTasks().find(x=>x.id===state.taskId);if(!t)return renderHome();const scoped=scopedTaskView(t);if(scoped)return scoped;const shots=t.snap.shots||[],count=(t.shots||[]).filter(s=>s.st!=='todo').length,retake=retakeProgress(t),primary=videoNextAction(t),brief=videoTaskBrief(t),platforms=videoPublishPlatforms(t),status={pending:'待拍摄',shooting:'拍摄中',retake:'需要重拍',self_review:'等待确认',awaiting_links:t.publicationBlocked?'发布受阻':'等待发布链接',published:'已完成',exempt:'已豁免',exempting:'豁免审批中',scheduled:'尚未下发',cancelled:'已取消'}[t.status]||(VID_STATUS[t.status]||VID_STATUS.pending).label;
  const heading={pending:'拍摄这个视频',shooting:'继续完成拍摄',retake:retake.ready?'重拍已完成':`重拍 ${retake.remaining} 个镜头`,self_review:'视频已生成，确认后去发布',awaiting_links:'发布视频并回传链接',published:'任务已完成',exempt:'本次无需执行',exempting:'等待豁免结果',scheduled:'等待下发',cancelled:'任务已取消'}[t.status]||status,note={pending:`${shots.length} 个镜头 · 发布到 ${platforms.join('、')}`,shooting:`已拍 ${count}/${shots.length} 个镜头`,retake:retake.ready?'已完成重拍，可以提交复审。':'只重拍不合格的镜头。',self_review:'查看成片，确认画面、口播和内容符合要求。',awaiting_links:`用自己的账号发布到 ${platforms.join('、')}，再提交作品链接。`,published:t.completedAt||'',exempting:'审批期间暂停执行。'}[t.status]||'';
  if(['pending','shooting','doing','retake'].includes(t.status))return `<div class="phone-scroll hide-scrollbar task-scope task-detail video-task-page video-direct-page" style="position:absolute;inset:0;overflow-y:auto">${taskHeader(t.name,`${privateEscape(status)} · 截止 ${ckDeadTxt(t.deadline)}`)}<div class="task-detail-body">${videoShootingBody(t)}</div></div>`;
  return `<div class="phone-scroll hide-scrollbar task-scope task-detail video-task-page video-lite-page" style="position:absolute;inset:0;overflow-y:auto">${taskHeader(t.name,`${privateEscape(status)} · 截止 ${ckDeadTxt(t.deadline)}`)}<div class="task-detail-body task-video-body">${['ai_syncing','ai_review'].includes(t.status)?renderAiWaiting(t):`<section class="video-current video-lite-next"><h2>${privateEscape(heading)}</h2>${note?`<p>${privateEscape(note)}</p>`:''}${primary?`<button type="button" class="task-primary" onclick="openVideoExecution('${t.id}')">${primary}</button>`:''}${t.status==='published'?`<div class="video-completed-platforms">${(t.publicationLinks||[]).map(l=>`<span>✓ ${privateEscape(l.platform)}</span>`).join('')}</div><button type="button" class="task-secondary" onclick="openTaskRecords('${t.id}')">查看发布记录</button>${t.publicationLinks?.length?`<button type="button" class="video-text-action" onclick="beginPublicationCorrection('${t.id}')">更正发布链接</button>`:''}`:''}</section>`}${taskManagementHTML(t)}${exemptionNoticeHTML(t)}${['pending','shooting'].includes(t.status)?`${t.snap.referenceVideo?`<section class="task-panel video-example"><h2>拍摄示范</h2><video controls playsinline preload="metadata" data-private-media="${privateEscape(t.snap.referenceVideo.id)}" style="display:block;width:100%;max-height:190px;object-fit:contain;background:#111;border-radius:10px"></video></section>`:''}${brief?`<section class="task-panel video-brief"><h2>本次要求</h2><p>${privateEscape(brief)}</p></section>`:''}`:''}${exemptionActionHTML(t)}</div></div>`;}
@@ -1702,21 +1717,29 @@ function personalExemptionDetailHTML(request,status=request.status,closeReason='
  }[status];
  if(!detail)return '';
  const fields=[['申请时间',request.at],['申请原因',request.reason],
-  ['处理时间',status==='pending'?'':request.decisionAt],['关闭原因',status==='closed'?closeReason:'']];
+  ['处理时间',status==='pending'?'':request.decisionAt],['处理人',status==='pending'?'':request.decidedBy],['关闭原因',status==='closed'?closeReason:'']];
  return `<section class="exemption-notice exemption-request-detail" aria-label="个人豁免申请详情">
   <b>${detail.title}</b><p>${detail.note}</p>
   <dl>${fields.filter(([,value])=>value).map(([label,value])=>`<dt>${label}</dt><dd>${privateEscape(value)}</dd>`).join('')}</dl>
  </section>`;
 }
+function appPersonalExemptionStatus(t,request){
+ if(request?.status==='pending'&&['done','published','exempt','cancelled'].includes(t.status))return 'closed';
+ return request?.status;
+}
 function scopedTaskView(t){
- if(!t.participants?.length||t.termination)return '';
- const actor=appExemptionActor(t),personal=appPersonExemption(t,actor?.id);
- const managementOnly=t.videoManagementOnly||t.type==='generic'&&!genericMember(t);
- const closedNotice=personal?.status==='closed'||personal?.status==='pending'&&['done','published','exempt','cancelled'].includes(t.status);
- if(closedNotice)return `<div class="phone-scroll task-scope task-detail" style="position:absolute;inset:0;overflow:auto">${taskHeader(t.name,'个人豁免申请已关闭')}<div class="task-detail-body">${personalExemptionDetailHTML(personal,'closed',personal.closeReason||personalExemptionClosureReason(t))}</div></div>`;
- if(!managementOnly&&(!['pending','approved'].includes(personal?.status)||['done','published','exempt','cancelled','exempting'].includes(t.status)))return '';
- const title=managementOnly?({'done':'已完成','published':'已完成','exempt':'门店已豁免','exempting':'全店豁免审批中','cancelled':'已取消'})[t.status]||'门店执行中':personal.status==='approved'?'个人豁免已批准':'个人豁免审批中';
- return `<div class="phone-scroll task-scope task-detail" style="position:absolute;inset:0;overflow:auto">${taskHeader(t.name,title)}<div class="task-detail-body">${exemptionNoticeHTML(t)}${exemptionActionHTML(t)}</div></div>`;
+ if(t.type!=='video'||t.termination)return '';
+ const personal=appPersonExemption(t,appExemptionActor(t)?.id),status=appPersonalExemptionStatus(t,personal);
+ const storeStatus={exempt:'门店已豁免',exempting:'全店豁免审批中'}[t.status];
+ const personalStatus={pending:'个人豁免审批中',approved:'个人豁免已批准',closed:'个人豁免申请已关闭'}[status];
+ const title=storeStatus||personalStatus||(t.videoClosedByOther||t.status==='published'?'已完成':'门店执行中');
+ if(!storeStatus&&!personalStatus&&!t.videoManagementOnly&&!t.videoClosedByOther)return '';
+ return `<div class="phone-scroll hide-scrollbar task-scope task-detail video-task-page video-direct-page" style="position:absolute;inset:0;overflow-y:auto;padding-bottom:100px">${taskHeader(t.name,`${title} · 截止 ${ckDeadTxt(t.deadline)}`)}<div class="task-detail-body">
+  ${exemptionNoticeHTML(t)}
+  ${t.videoClosedByOther&&t.completedBy?taskResultStatusHTML('任务已完成','已由 '+t.completedBy.name+' 完成','success'):''}
+  ${videoShootingBody(t,true)}
+  ${exemptionActionHTML(t)}
+ </div></div>`;
 }
 function exemptionActionHTML(t){
  const enabled=t.participants?.length?appScopedExemptionChoices(t).length>0:
@@ -1732,10 +1755,19 @@ function openScopedExemption(tid){
  render();
 }
 function exemptionNoticeHTML(t){
- if(t.exemptionDecision?.source==='last_personal')return '<div class="exemption-notice"><b>门店已豁免</b><span>本任务无需继续提交</span></div>';
+ if(t.status==='exempting'||t.status==='exempt'){
+  const pending=t.status==='exempting',decision=t.exemptionDecision;
+  const rows=[['申请时间',t.exemptionAt],['申请原因',t.exemptionReason],['处理时间',decision?.at],['处理人',decision?.by]];
+  return `<section class="exemption-notice exemption-request-detail" aria-label="全店豁免申请详情">
+   <b>${pending?'全店豁免待审批':'全店豁免已批准'}</b>
+   <p>${pending?'审批期间暂停门店执行和计时。':'本门店无需继续提交此任务。'}</p>
+   <dl>${rows.filter(([,value])=>value).map(([label,value])=>`<dt>${label}</dt><dd>${privateEscape(value)}</dd>`).join('')}</dl>
+  </section>`;
+ }
  const personal=appPersonExemption(t,appExemptionActor(t)?.id);
- if(personal&&!['exempt','exempting','cancelled'].includes(t.status)){
-  const detail=personalExemptionDetailHTML(personal,personal.status,personal.closeReason);
+ const status=appPersonalExemptionStatus(t,personal);
+ if(personal&&(status==='closed'||!['exempt','exempting','cancelled'].includes(t.status))){
+  const detail=personalExemptionDetailHTML(personal,status,personal.closeReason||personalExemptionClosureReason(t));
   if(detail)return detail;
  }
  const d=t.exemptionDecision;if(!d||t.status==='exempting')return '';return `<div class="exemption-notice"><b>${d.approved?'豁免已获批准':'豁免未通过，已恢复执行'}</b><span>${privateEscape(d.at||'')}${d.approved?' · 本任务无需继续提交':' · 已保留此前填写内容和素材'}</span></div>`;}
@@ -1750,10 +1782,11 @@ window.addEventListener('storage',event=>{
   const actor=appExemptionActor(current);
   const decisionChanged=JSON.stringify(group.exemptionDecision)!==JSON.stringify(previous?.exemptionDecision);
   const personalChanged=!!actor&&JSON.stringify(group.personalExemptions?.[actor.id])!==JSON.stringify(previous?.personalExemptions?.[actor.id]);
-  if(!decisionChanged&&!personalChanged)return;
+  const exemptionPhaseChanged=group.status!==previous?.status&&['exempt','exempting'].includes(group.status);
+  if(!decisionChanged&&!personalChanged&&!exemptionPhaseChanged)return;
   const inVideoStep=['shot_rec','shot_list','ai_review','self_review','publication_links','publication_publish'].includes(state.screen);
   const personalStopped=['approved','closed'].includes(group.personalExemptions?.[actor?.id]?.status);
-  if(inVideoStep&&(current.status==='exempt'||personalStopped)){
+  if(inVideoStep&&(['exempt','exempting'].includes(current.status)||personalStopped)){
    if(!REC.saving)goScreen('video_detail',{taskId:current.id});
    return;
   }
@@ -2102,7 +2135,8 @@ function genericCorrectionAllowed(t){if(!t||t.status!=='done'||t.termination||t.
 function genericWritable(t){return !!t&&!t.termination&&(!t.participants?.length||!!genericMember(t)&&!['pending','approved'].includes(appPersonExemption(t,genericMember(t).id)?.status))&&!(t.completionMode==='all'&&memberReceipt(t)?.submittedAt)&&(!['done','published','exempt','exempting','scheduled','cancelled'].includes(t.status)||!!t.genericCorrection&&genericCorrectionAllowed(t));}
 function genericAnswers(t){
  if(t.status==='done'&&t.genericCorrection&&genericCorrectionAllowed(t))return t.genericCorrection.responses;
- if(t.participants?.length&&(t.status!=='done'||t.completionMode==='all'))return memberReceipt(t)?.responses||{};
+ const personal=appPersonExemption(t,genericMember(t)?.id);
+ if(t.participants?.length&&(t.status!=='done'||t.completionMode==='all'||appPersonalExemptionStatus(t,personal)==='closed'))return memberReceipt(t)?.responses||{};
  return t.responses||{};
 }
 function genericSetAnswers(t,answers){
@@ -2205,13 +2239,16 @@ async function openGenericAttachment(index){const task=gTask(),f=genericAttachme
 
 function taskResultStatusHTML(title,note,tone='success',action=''){return `<section class="task-result-footer ${tone==='success'?'is-success':'is-muted'}"><div class="task-result-summary"><span class="task-result-icon" aria-hidden="true">${tone==='success'?'<svg viewBox="0 0 20 20" fill="none"><path d="m5.5 10 3 3 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M10 6.5v4l2.5 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'}</span><div><div class="task-result-title">${privateEscape(title)}</div>${note?`<p class="task-result-note">${privateEscape(note)}</p>`:''}</div></div>${action}</section>`;}
 
-function renderGenericDetail(){const t=gTask();if(!t)return renderHome();const scoped=scopedTaskView(t);if(scoped)return scoped;const done=t.status==='done',correcting=done&&!!t.genericCorrection&&genericCorrectionAllowed(t),exempt=t.status==='exempt',mineDone=personalGenericComplete(t),blocked=!genericWritable(t),disabled=blocked?'disabled':'';
+function renderGenericDetail(){const t=gTask();if(!t)return renderHome();
+ const personal=appPersonExemption(t,appGenericActor(t)?.id),status=appPersonalExemptionStatus(t,personal);
+ const personalTitle={pending:'个人豁免审批中',approved:'个人豁免已批准',closed:'个人豁免申请已关闭'}[status];
+ const done=t.status==='done',correcting=done&&!!t.genericCorrection&&genericCorrectionAllowed(t),exempt=t.status==='exempt',mineDone=personalGenericComplete(t),blocked=!genericWritable(t),disabled=blocked?'disabled':'';
  const inputs=t.components.map((c,i)=>{const g=c.cfg,a=t.responses?.[c.id]||{},values=a.values||[],files=a.files||[];let body='';
  if(c.kind==='confirm')body=(g.items?.length?g.items:[g.text]).map((text,j)=>`<label style="display:block;padding:9px 0;font-size:13px"><input type="checkbox" data-gconfirm="${i}" ${a.checks?.[j]?'checked':''} ${disabled}> ${privateEscape(text)}</label>`).join('');
  if(c.kind==='form')body=g.fields.map((f,j)=>{const value=values[j]??'',opts=[...new Set((f.options||'').split('\n').filter(Boolean))],attr=`data-gfield="${i}_${j}"`;return `<div style="margin:12px 0;font-size:13px"><label>${privateEscape(f.name)}${f.required?' *':''}</label>${f.type==='多选'?opts.map(o=>`<label style="display:block;padding:7px 0"><input type="checkbox" ${attr} value="${privateEscape(o)}" ${Array.isArray(value)&&value.includes(o)?'checked':''} ${disabled}>${privateEscape(o)}</label>`).join(''):f.type==='单选'?`<select ${attr} ${disabled} style="display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:8px"><option value="">请选择</option>${opts.map(o=>`<option ${value===o?'selected':''}>${privateEscape(o)}</option>`).join('')}</select>`:`<input ${attr} ${disabled} type="${f.type==='日期'?'date':['数字','金额'].includes(f.type)?'number':'text'}" value="${privateEscape(value)}" step="any" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:6px">`}</div>`;}).join('');
  if(['photo','file'].includes(c.kind))body=`<div style="font-size:12px;color:#909399">${c.required?g.min:0}–${g.max} ${c.kind==='photo'?'张图片':'个文件'}${g.cameraOnly?' · 现场拍摄':''}${c.kind==='file'?' · '+privateEscape(g.accept||GENERIC_FILE_FORMAT_TEXT):''}</div>${files.map((f,j)=>`<div style="margin:10px 0;font-size:12px">${c.kind==='photo'?`<img data-private-media="${privateEscape(f.id)}" style="width:90px;height:90px;object-fit:cover;border-radius:8px">`:privateEscape(f.name)} ${blocked?'':`<button type="button" onclick="genericRemove(${i},${j})">删除</button>`}</div>`).join('')}${blocked?'':`<input aria-label="上传${privateEscape(c.title)}" type="file" multiple accept="${c.kind==='photo'?'image/*':privateEscape(g.accept)}" ${g.cameraOnly?'capture="environment"':''} onchange="genericUpload(this,${i})" style="max-width:100%;margin-top:10px">`}`;
  return `<div class="task-panel"><b style="font-size:14px">${i+1}. ${privateEscape(c.title)} <span style="font-size:11px;color:#999">${c.required?'必交':'选交'}</span></b><p style="font-size:12px;color:#909399">${privateEscape(c.desc||'')}</p>${body}</div>`;}).join('');
- return `<div class="phone-scroll hide-scrollbar task-scope task-detail" style="position:absolute;inset:0;overflow:auto;padding-bottom:100px">${taskHeader(t.name,`${done||mineDone?'已完成':exempt?'已豁免':t.status==='exempting'?'豁免审批中':'通用任务'} · ${privateEscape(t.recipientRoles?.join(' / ')||t.role||'店长')}执行 · 截止 ${ckDeadTxt(t.deadline)}`)}<div class="task-detail-body">${taskManagementHTML(t)}${exemptionNoticeHTML(t)}${genericTaskBody(t)?`<div class="task-panel generic-task-content" style="white-space:pre-wrap;font-size:13px;line-height:1.8">${privateEscape(genericTaskBody(t))}</div>`:''}${genericMediaHTML(t.content||{})}<form id="genericTaskForm" oninput="genericDraft()" onchange="genericDraft()" onsubmit="genericSubmit(event)">${inputs}<div id="genericErrors" style="color:#f56c6c;font-size:12px;white-space:pre-wrap"></div>${exempt?taskResultStatusHTML('任务已豁免','无需继续提交','muted'):done?(correcting?`<button type="submit" class="task-primary">保存更正</button><button type="button" class="task-secondary" onclick="cancelGenericCorrection('${t.id}')">取消更正</button>`:`${taskResultStatusHTML('任务已完成',t.completedBy?'已由 '+t.completedBy.name+' 完成':t.proxySubmission?'已由 '+t.proxySubmission.by+' 代办完成':'','success',genericCorrectionAllowed(t)?`<button type="button" class="task-result-action" onclick="beginGenericCorrection('${t.id}')">${t.genericCorrection?'继续更正':'更正提交结果'}${taskChevron()}</button>`:'')}`):t.status==='exempting'?taskResultStatusHTML('豁免审批中','暂不能提交','muted'):mineDone?taskResultStatusHTML('任务已完成','','success'):`<button type="submit" class="task-primary">${t.participants?.length?'提交任务':'提交，完成任务'}</button>`}</form>${exemptionActionHTML(t)}</div></div>`;
+ return `<div class="phone-scroll hide-scrollbar task-scope task-detail" style="position:absolute;inset:0;overflow:auto;padding-bottom:100px">${taskHeader(t.name,`${done?'已完成':exempt?'已豁免':t.status==='exempting'?'全店豁免审批中':personalTitle||(mineDone?'已完成':'通用任务')} · ${privateEscape(t.recipientRoles?.join(' / ')||t.role||'店长')}执行 · 截止 ${ckDeadTxt(t.deadline)}`)}<div class="task-detail-body">${taskManagementHTML(t)}${exemptionNoticeHTML(t)}${genericTaskBody(t)?`<div class="task-panel generic-task-content" style="white-space:pre-wrap;font-size:13px;line-height:1.8">${privateEscape(genericTaskBody(t))}</div>`:''}${genericMediaHTML(t.content||{})}<form id="genericTaskForm" oninput="genericDraft()" onchange="genericDraft()" onsubmit="genericSubmit(event)">${inputs}<div id="genericErrors" style="color:#f56c6c;font-size:12px;white-space:pre-wrap"></div>${status==='closed'?'':exempt?taskResultStatusHTML('任务已豁免','无需继续提交','muted'):done?(correcting?`<button type="submit" class="task-primary">保存更正</button><button type="button" class="task-secondary" onclick="cancelGenericCorrection('${t.id}')">取消更正</button>`:`${taskResultStatusHTML('任务已完成',t.completedBy?'已由 '+t.completedBy.name+' 完成':t.proxySubmission?'已由 '+t.proxySubmission.by+' 代办完成':'','success',genericCorrectionAllowed(t)?`<button type="button" class="task-result-action" onclick="beginGenericCorrection('${t.id}')">${t.genericCorrection?'继续更正':'更正提交结果'}${taskChevron()}</button>`:'')}`):t.status==='exempting'?taskResultStatusHTML('豁免审批中','暂不能提交','muted'):mineDone?taskResultStatusHTML('任务已完成','','success'):blocked?'':`<button type="submit" class="task-primary">${t.participants?.length?'提交任务':'提交，完成任务'}</button>`}</form>${exemptionActionHTML(t)}</div></div>`;
 }
 
 setInterval(()=>{const el=document.getElementById('captureTimer');if(el&&REC.recording){const n=Math.floor((Date.now()-REC.startTime)/1000);el.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}},250);

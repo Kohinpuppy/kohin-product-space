@@ -566,6 +566,32 @@ table.data-table tbody td.table-operation,table.mini-table tbody td.table-operat
 .table-operation .row-action:hover{color:#8587ff;background:transparent}
 .table-operation .row-action:disabled,.table-operation .row-action.dis{color:#c0c4cc;cursor:not-allowed}
 .table-operation .row-action.red{color:#f56c6c}
+table.todo-exemption-table{min-width:930px}
+.todo-exemption-table th:nth-child(5){width:19%;min-width:190px}
+.exemption-summary-button{border:0;background:none;padding:0;color:var(--active-blue);font:inherit;text-align:left;cursor:pointer}
+.exemption-summary-button:hover{text-decoration:underline}
+.exemption-overview{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.exemption-history{margin-top:10px}
+.exemption-history summary{cursor:pointer}
+.exemption-queue [data-queue-meta]{margin-top:4px;overflow-wrap:anywhere}
+.exemption-queue .drawer-header{gap:12px}
+.exemption-queue .drawer-header button{flex:none}
+.exemption-queue-body{padding:0 24px 12px;overscroll-behavior:contain}
+.exemption-queue-body .exemption-request{display:flex;align-items:flex-start;gap:8px 12px;padding:12px 0}
+.exemption-queue-body .exemption-request-copy{flex:1;min-width:0}
+.exemption-queue-body .exemption-request-actions{margin-top:0}
+.exemption-select,.exemption-batch-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exemption-batch-tools{justify-content:space-between}
+.exemption-decision{padding:12px 24px;border-top:1px solid var(--table-border);max-height:50%;overflow:auto}
+.exemption-decision p{overflow-wrap:anywhere;margin:6px 0}
+.exemption-decision textarea{display:block;box-sizing:border-box;width:100%;margin:8px 0}
+.exemption-decision ul{margin:6px 0;padding-left:20px}
+.exemption-queue [hidden]{display:none!important}
+@media(max-width:600px){.exemption-queue-body .exemption-request{flex-wrap:wrap}}
+.todo-exemption-table .todo-action-groups{min-width:0}
+.exemption-request{padding:8px 0;overflow-wrap:anywhere}
+.exemption-request+.exemption-request{border-top:1px solid var(--table-border)}
+.exemption-request-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .table-operation .todo-action-groups{display:grid;gap:8px;width:100%;min-width:170px}
 .todo-action-group{padding-left:8px;border-left:2px solid #dcdfe6}
 .todo-action-group-title{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:#606266}
@@ -1466,31 +1492,193 @@ function trackStatHint(key,done,den){
  const hints={run:'已下发且尚未结束的门店执行，含待接收、执行中、待重拍及豁免审批中。',trans:'已转交直属管理人跟进；责任人仍为店长，不代表已完成。',esc:'转办后达到计划升级时限，总部收到督办升级；处理人和责任人不变，不增加总部审批权。',pause:'查看所属管理人的豁免处理进度，总部无审批权限。',done:`完成率 = 已完成 ${done} 条 ÷ 有效门店执行 ${den} 条 × 100%，四舍五入到整数；分母剔除待下发、已取消、已失效、已豁免，审批中仍计入。`};
  return hints[key]||'点击筛选对应任务';
 }
-function exemptionProgressHTML(it,detail=false){
- const q=executionSource(it)||{},decision=q.exemptionDecision||it.exemptionDecision;
- const history=q.exemptionHistory||it.exemptionHistory||[],has=it.pausedReq||decision||history.length||it.exemptReq||q.exemptionAt;
+function storeExemptionTarget(it,q=executionSource(it)||{}){
+ if(!it.pausedReq)return null;
+ const at=q.exemptionAt||(it.exemptReq?.at?fmt0(it.exemptReq.at):'');
+ return {scope:'store',requestId:q.exemptionRequestId||it.exemptReq?.requestId||'LOCAL_'+it.plan.id+'_'+it.store.id+'_'+at,
+  memberName:q.exemptionApplicant||it.exemptReq?.applicant||it.store.boss,at,reason:q.exemptionReason||it.exemptReq?.reason,status:'pending'};
+}
+function exemptionTarget(it,scope,requestId,memberId,q=executionSource(it)||{}){
+ if(scope==='store'){
+  const target=storeExemptionTarget(it,q);
+  return target?.requestId===requestId?target:null;
+ }
+ if(scope!=='personal'||it.pausedReq||isPersonalExemptionTerminal(q))return null;
+ const target=q.personalExemptions?.[memberId];
+ return target?.requestId===requestId&&target.status==='pending'?{...target,scope:'personal'}:null;
+}
+function exemptionRequestCard(it,request,canApprove,selectable=false){
+ const scope=request.scope==='store'?'全店豁免':'个人豁免';
+ const status={pending:'待审批',approved:'已批准',rejected:'已驳回',closed:'已关闭'}[request.status]||'未记录';
+ const name=request.memberName||'未记录';
+ const fields=[['申请时间',request.at||'未记录'],['申请原因',request.reason||'未记录'],
+  ['处理时间',request.decisionAt],['处理人',request.decidedBy],['驳回理由',request.decisionReason],['关闭原因',request.closeReason]];
+ const target={scope:request.scope,requestId:request.requestId,memberId:request.memberId,stamp:todoTaskStamp(it)};
+ const args=esc(JSON.stringify([it.plan.id,it.store.id,target]));
+ const actions=canApprove&&request.status==='pending'&&request.requestId;
+ return `<div class="exemption-request" data-exemption-request="${esc(request.requestId||'')}">
+  ${selectable&&actions&&request.scope==='personal'?`<input type="checkbox" data-request-choice
+   value="${esc(JSON.stringify([request.memberId,request.requestId]))}" aria-label="选择 ${esc(name)} 的个人豁免">`:''}
+  <div class="exemption-request-copy"><b>${scope} · ${esc(name)} · ${status}</b>
+  ${fields.filter(([,value])=>value).map(([label,value])=>`<div class="small">${label}：${esc(value)}</div>`).join('')}
+  ${request.status==='pending'&&request.scope==='personal'&&it.pausedReq?'<div class="small">整店审批完成后可处理个人申请</div>':''}</div>
+  ${actions?`<div class="exemption-request-actions" role="group" aria-label="直属审批 · ${esc(name)}">
+   <button type="button" class="btn btn-primary btn-sm" onclick="openExemptionDecision(${args},true)">批准豁免</button>
+   <button type="button" class="btn btn-light btn-sm" onclick="openExemptionDecision(${args},false)">驳回申请</button>
+  </div>`:''}
+ </div>`;
+}
+function pendingExemptionHTML(it){
+ const q=executionSource(it)||{};
+ const canApprove=todoCan(it,'approve');
+ const store=storeExemptionTarget(it,q);
+ const cards=[];
+ if(store)cards.push(exemptionRequestCard(it,store,canApprove));
  const pending=pendingPersonalExemptions(q);
- const historic=[...(q.personalExemptionHistory||[])];
- if(detail&&isPersonalExemptionTerminal(q))for(const request of Object.values(q.personalExemptions||{})){
-  if(request.status==='pending')historic.push({...request,status:'closed',closeReason:personalExemptionClosureReason(q)});
+ for(const request of pending)cards.push(exemptionRequestCard(it,{...request,scope:'personal'},canApprove&&!store,pending.length>1));
+ const escalation=exemptionEscalated(it)?'<div class="small">审批超时，已升级总部督办</div>':'';
+ return escalation+cards.join('');
+}
+function exemptionHistoryCards(it,q){
+ const cards=[];
+ const personal=new Map();
+ const keep=request=>{if(!request||request.status==='pending')return;personal.set(request.requestId||[request.memberId,request.at,request.status].join(':'),request);};
+ for(const request of q.personalExemptionHistory||[])keep(request);
+ for(const request of Object.values(q.personalExemptions||{})){
+  if(request.status==='pending'&&isPersonalExemptionTerminal(q)){
+   keep({...request,status:'closed',decisionAt:q.completedAt||q.exemptedAt||q.termination?.at,decidedBy:'系统',closeReason:personalExemptionClosureReason(q)});
+  }else keep(request);
  }
- if(!has&&!pending.length&&!historic.length)return '<span class="muted">—</span>';
- const personalHTML=[...pending,...(detail?historic:[])].map(r=>`<div class="small">个人豁免 · ${esc(r.memberName)} · ${({pending:'待审批',approved:'已批准',rejected:'已驳回',closed:'已关闭'})[r.status]}${r.closeReason?' · '+esc(r.closeReason):''}${detail?' · '+esc(r.reason):''}</div>`).join('');
- if(!has)return personalHTML;
- const manager=it.mgr||directMgr(it.store),managerText=manager.role==='总部'?'待配置所属管理人':manager.name+'（'+manager.role+'）';
- const status=it.pausedReq?(exemptionEscalated(it)?'待所属管理人审批 · 已逾期升级总部':'待所属管理人审批'):decision?(decision.approved?'已批准豁免':'已驳回 · 恢复执行'):it.st==='已豁免'?'已豁免（历史记录）':'暂无处理结果';
- let html=`<div data-exemption-progress><b>${esc(status)}</b><div class="small">所属管理人：${esc(managerText)}</div>`;
- if(decision?.source==='last_personal')html+='<div class="small">最后一位执行人获批后转为全店豁免</div>';
- if(q.exemptionScope==='store')html+=`<div class="small">范围：全店豁免${q.exemptionApplicant?' · 申请人：'+esc(q.exemptionApplicant):''}</div>`;
- if(q.exemptionAt||it.exemptReq?.at)html+=`<div class="small">申请：${esc(q.exemptionAt||fmt0(it.exemptReq.at))}</div>`;
- if(it.pausedReq&&exemptionEscalated(it))html+=`<div class="small" style="color:#e6a23c">审批时限已到（${esc(fmt0(exemptionEscalationAt(it)))})，已升级总部催办，总部不接批</div>`;
- if(decision&&!it.pausedReq)html+=`<div class="small">实际审批人：${esc(decision.by||'未记录')} · ${esc(decision.at||'未记录时间')}</div>`;
- if(detail){
-  html+=`<div class="small">原因：${esc(q.exemptionReason||it.exemptReq?.reason||'未记录')}</div>`;
-  if(q.exemptionRecoverDate)html+=`<div class="small">预计恢复：${esc(q.exemptionRecoverDate)}</div>`;
-  if(history.length)html+=`<details style="margin-top:8px"><summary>历史审批记录（${history.length} 条）</summary>${history.map(d=>`<div class="small">${esc(d.at||'未记录时间')} · ${esc(d.by||'未记录审批人')} · ${d.approved?'批准豁免':'驳回申请'}</div>`).join('')}</details>`;
+ for(const request of personal.values())cards.push(exemptionRequestCard(it,{...request,scope:'personal'},false));
+ const whole=new Map();
+ for(const decision of [...(q.exemptionHistory||it.exemptionHistory||[]),q.exemptionDecision||it.exemptionDecision].filter(Boolean)){
+  whole.set(decision.requestId||[decision.requestedAt,decision.at,decision.by].join(':'),decision);
  }
- return html+'</div>'+personalHTML;
+ if(!whole.size&&!it.pausedReq&&it.st==='已豁免')cards.push(exemptionRequestCard(it,{
+  scope:'store',memberName:q.exemptionApplicant||it.store.boss,at:q.exemptionAt,
+  reason:q.exemptionReason,status:'approved',decisionAt:q.exemptedAt
+ },false));
+ for(const decision of whole.values())cards.push(exemptionRequestCard(it,{
+  scope:'store',requestId:decision.requestId,memberName:decision.applicant||
+   ((q.exemptionDecision||it.exemptionDecision)?.requestId===decision.requestId?q.exemptionApplicant:undefined)||it.store.boss,
+  at:decision.requestedAt,reason:decision.reason||
+   ((q.exemptionDecision||it.exemptionDecision)?.requestId===decision.requestId?q.exemptionReason:undefined),
+  status:decision.approved?'approved':'rejected',decisionAt:decision.at,decidedBy:decision.by,
+  decisionReason:decision.decisionReason,closeReason:decision.source==='last_personal'?'最后一位执行人获批后转为全店豁免':''
+ },false));
+ return cards;
+}
+function exemptionOverviewHTML(it){
+ const countLabel=exemptionQueueSummary(it);
+ const cards=exemptionHistoryCards(it,executionSource(it)||{});
+ const canOpen=activeTabKey==='task_todo'&&todoBucket(it)==='approve';
+ const label=todoCan(it,'approve')?'去审批':'查看待审申请';
+ const args=esc(JSON.stringify([it.plan.id,it.store.id]));
+ if(!countLabel&&!cards.length)return '<div class="small muted">暂无豁免记录</div>';
+ return `${countLabel?`<div class="exemption-overview"><span>${esc(countLabel)}</span>
+  ${canOpen?`<button type="button" class="exemption-summary-button" aria-haspopup="dialog"
+   onclick="openExemptionQueue(${args},true)">${label}</button>`:''}
+  ${exemptionEscalated(it)?'<span class="small">已升级总部督办</span>':''}</div>`:''}
+  ${cards.length?`<details class="exemption-history"><summary>处理记录（${cards.length} 条）</summary>${cards.join('')}</details>`:''}`;
+}
+function exemptionQueueSummary(it,q=executionSource(it)||{}){
+ const count=pendingPersonalExemptions(q).length;
+ return [it.pausedReq?'全店 1 条待审':'',count?`个人 ${count} 条待审`:''].filter(Boolean).join(' · ');
+}
+function exemptionSummaryHTML(it){
+ const args=esc(JSON.stringify([it.plan.id,it.store.id]));
+ const label=esc(exemptionQueueSummary(it));
+ const canApprove=todoCan(it,'approve');
+ return `<button type="button" class="exemption-summary-button" data-exemption-summary
+  aria-haspopup="dialog" aria-label="${label}，${canApprove?'打开直属审批':'查看豁免申请'}" onclick="openExemptionQueue(${args})">${label}</button>
+  <div class="small">${canApprove?'可按直属管理人审批':'仅查看 · 审批人 '+esc(it.mgr.name)}</div>
+  ${exemptionEscalated(it)&&todoActor(it,'followup')?.role!=='总部'?'<div class="small">已升级总部督办</div>':''}`;
+}
+function openExemptionQueue([pid,sid],fromDetail=false){
+ const it=getInst(pid,sid);
+ if(activeTabKey!=='task_todo'||!it||todoBucket(it)!=='approve'){
+  showToast('当前账号无法查看该任务的待审申请');
+  return;
+ }
+ const detailScroll=fromDetail?document.querySelector('#d2 .drawer-body')?.scrollTop||0:0;
+ showDrawer(2,`<header class="drawer-header"><div><div class="drawer-title" id="exemptionQueueTitle">豁免申请</div>
+  <div class="small" data-queue-meta></div><div class="small" data-queue-role></div></div><button type="button" class="btn btn-light btn-sm" data-close-exemption>关闭</button></header>
+  <div class="drawer-body exemption-queue-body" data-queue-body></div>
+  <div class="act-bar exemption-batch-tools" data-batch-tools hidden>
+   <div class="exemption-select"><label><input type="checkbox" data-select-all> 全选个人申请</label><span class="small" data-selected-count aria-live="polite"></span></div>
+   <div class="exemption-select"><button type="button" class="btn btn-light btn-sm" onclick="openBatchExemptionDecision(false)">批量驳回</button>
+   <button type="button" class="btn btn-primary btn-sm" onclick="openBatchExemptionDecision(true)">批量批准</button></div>
+  </div>
+  <section class="exemption-decision" id="exemptionDecision" hidden></section>`,680);
+ const drawer=document.getElementById('d2');
+ drawer.classList.add('exemption-queue');
+ drawer.dataset.pid=pid;
+ drawer.dataset.sid=sid;
+ const exit=drawer.querySelector('[data-close-exemption]');
+ if(fromDetail)exit.dataset.fromDetail='true';
+ exit.onclick=()=>{
+  const current=getInst(pid,sid);
+  if(fromDetail&&current&&todoBucket(current)){
+   openInst(pid,sid);
+   const body=document.querySelector('#d2 .drawer-body');
+   body.scrollTop=detailScroll;
+   body.querySelector('.exemption-overview button')?.focus({preventScroll:true});
+  }else closeDrawer(2);
+ };
+ drawer.setAttribute('role','dialog');
+ drawer.setAttribute('aria-modal','true');
+ drawer.setAttribute('aria-labelledby','exemptionQueueTitle');
+ drawer.onkeydown=event=>{
+  if(event.key!=='Escape')return;
+  event.stopPropagation();
+  if(!drawer.querySelector('#exemptionDecision').hidden)closeExemptionDecision();
+  else exit.click();
+ };
+ drawer.onchange=event=>{
+  if(event.target.matches('[data-select-all]')){
+   drawer.querySelectorAll('[data-request-choice]').forEach(box=>{box.checked=event.target.checked;});
+  }
+  syncExemptionSelection(drawer);
+ };
+ refreshExemptionQueue();
+ drawer.querySelector('header button').focus();
+}
+function syncExemptionSelection(drawer){
+ const boxes=[...drawer.querySelectorAll('[data-request-choice]')];
+ const checked=boxes.filter(box=>box.checked).length;
+ const bar=drawer.querySelector('[data-batch-tools]');
+ const all=bar.querySelector('[data-select-all]');
+ bar.hidden=boxes.length<2||!drawer.querySelector('#exemptionDecision').hidden;
+ all.checked=checked>0&&checked===boxes.length;
+ all.indeterminate=checked>0&&checked<boxes.length;
+ bar.querySelector('[data-selected-count]').textContent=`已选 ${checked} 条`;
+ bar.querySelectorAll('button').forEach(button=>{button.disabled=checked===0;});
+}
+function refreshExemptionQueue(){
+ const drawer=document.querySelector('#d2.exemption-queue');
+ if(!drawer)return;
+ const it=getInst(drawer.dataset.pid,drawer.dataset.sid);
+ const summary=it?exemptionQueueSummary(it):'';
+ const visible=it&&activeTabKey==='task_todo'&&todoBucket(it)==='approve';
+ const body=drawer.querySelector('[data-queue-body]');
+ const html=visible?pendingExemptionHTML(it):
+  `<p class="small" role="status">${it&&!summary?'本任务已无待审申请，可在任务跟踪查看处理记录。':'该任务的待审申请当前不可见。'}</p>`;
+ const exit=drawer.querySelector('[data-close-exemption]');
+ exit.textContent=exit.dataset.fromDetail&&it&&todoBucket(it)?'返回任务详情':'关闭';
+ drawer.querySelector('[data-queue-meta]').textContent=visible?[it.store.name,it.plan.name,summary].join(' · '):'';
+ const approver=visible?todoActor(it,'approve'):null;
+ drawer.querySelector('[data-queue-role]').textContent=approver?
+  `直属审批 · ${approver.name}（${approver.role}）`:visible?`总部督办 · 仅查看 · 审批人 ${it.mgr.name}`:'';
+ if(body.renderedRequests===html)return;
+ const selected=new Set([...body.querySelectorAll('[data-request-choice]:checked')].map(box=>box.value));
+ const active=body.contains(document.activeElement);
+ const scroll=body.scrollTop;
+ body.renderedRequests=html;
+ body.innerHTML=html;
+ body.querySelectorAll('[data-request-choice]').forEach(box=>{box.checked=selected.has(box.value);});
+ body.scrollTop=scroll;
+ syncExemptionSelection(drawer);
+ if(active)drawer.querySelector('header button').focus({preventScroll:true});
 }
 function styleTableOperations(root=contentArea){
  for(const table of root.querySelectorAll('table')){
@@ -1609,7 +1797,7 @@ function renderTrack(keepInputs=true){
 }
 
 let trackingLiveSignature='',trackingLivePending=false;
-function trackingSignature(){return JSON.stringify(allInst().map(i=>[i.plan.id,i.store.id,i.st,i.pausedReq,i.overdue,i.trans,i.esc,i.stageName,i.handler,i.appSubmission?.revision,i.plan.revision,scheduledDispatchError(i.plan),todoEvents(i),exemptionProgressHTML(i,true),instanceDeadline(i),i.nudge instanceof Date?i.nudge.toISOString():i.nudge]));}
+function trackingSignature(){return JSON.stringify(allInst().map(i=>[i.plan.id,i.store.id,i.st,i.pausedReq,i.overdue,i.trans,i.esc,i.stageName,i.handler,i.appSubmission?.revision,i.plan.revision,scheduledDispatchError(i.plan),todoEvents(i),pendingExemptionHTML(i),exemptionOverviewHTML(i),instanceDeadline(i),i.nudge instanceof Date?i.nudge.toISOString():i.nudge]));}
 function refreshTrackingLive(){refreshTodoBadge();if(!['task_track','task_todo'].includes(activeTabKey))return;const signature=trackingSignature();if(signature===trackingLiveSignature)return;trackingLiveSignature=signature;
  const top=contentArea.scrollTop,detail=document.querySelector('#d2 [data-live-pid]'),pid=detail?.dataset.livePid,sid=detail?.dataset.liveSid,detailTop=document.querySelector('#d2 .drawer-body')?.scrollTop||0,plan=document.querySelector('#d1 [data-live-plan]')?.dataset.livePlan;
  if(activeTabKey==='task_track')renderTrack();else {const draft=document.getElementById('todoKeyword')?.value;renderTodo();if(draft!==undefined&&document.getElementById('todoKeyword'))document.getElementById('todoKeyword').value=draft;}contentArea.scrollTop=top;
@@ -1635,7 +1823,17 @@ function showDrawer(level, html, width){
   root.innerHTML = `<div class="drawer-overlay ${level===2?'l2':''}" onclick="if(event.target===this)closeDrawer(${level})"><div class="drawer-panel" id="d${level}" style="width:${width}px">${html}</div></div>`;
   styleTableOperations(root);privateHydrate(root);
 }
-function closeDrawer(level){ if(level===1){planStoreSelector?.destroy();planStoreSelector=null;} document.getElementById('drawerRoot'+level).innerHTML=''; if(level===1) document.getElementById('drawerRoot2').innerHTML=''; }
+function closeDrawer(level){
+ const queue=document.querySelector('#d2.exemption-queue');
+ if(level===1){planStoreSelector?.destroy();planStoreSelector=null;}
+ document.getElementById('drawerRoot'+level).innerHTML='';
+ if(level===1)document.getElementById('drawerRoot2').innerHTML='';
+ if(queue){
+  const key=queue.dataset.pid+'::'+queue.dataset.sid;
+  const row=[...contentArea.querySelectorAll('[data-todo-task]')].find(row=>row.dataset.todoTask===key);
+  (row?.querySelector('[data-exemption-summary]')||document.getElementById('todoKeyword'))?.focus({preventScroll:true});
+ }
+}
 const X_SVG = '<svg viewBox="0 0 1024 1024"><path d="M764.288 214.592 512 466.88 259.712 214.592a31.936 31.936 0 0 0-45.12 45.12L466.752 512 214.528 764.224a31.936 31.936 0 1 0 45.12 45.184L512 557.184l252.288 252.288a31.936 31.936 0 0 0 45.12-45.184L557.248 512l252.16-252.288a31.936 31.936 0 0 0-45.12-45.12z"></path></svg>';
 
 /* ---- 一级抽屉：任务计划详情 ---- */
@@ -1803,7 +2001,7 @@ function executionSource(it){if(it.appSubmission||it.privateSubmission)return it
 function buildLogs(it){const source=executionSource(it),records=[...(source?.log||[]).filter(l=>l.at&&l.act).map(l=>({t:pd(l.at),act:l.act,who:l.who,eventId:l.eventId,cls:l.type==='nudge'?'blue':'ok',n:l.n})),...(it.logs||[]).filter(l=>l.t&&l.txt).map(l=>({...l,t:l.t instanceof Date?l.t:pd(l.t),act:l.txt}))],unique=new Map();for(const l of records){if(!Number.isFinite(+l.t))continue;const key=l.eventId||fmt0(l.t)+'|'+l.act;if(!unique.has(key))unique.set(key,{...l,txt:esc([l.who,l.act].filter(Boolean).join('：'))});else if(!unique.get(key).n&&l.n)unique.get(key).n=l.n;}return [...unique.values()].sort((a,b)=>a.t-b.t);}
 
 /* ---- 二级抽屉：门店任务实例详情（提交物按类型变化）---- */
-function getInst(pid, sid){ return derive(PLANS.find(x=>x.id===pid).inst.find(i=>i.store.id===sid)); }
+function getInst(pid, sid){ const item=PLANS.find(x=>x.id===pid)?.inst.find(i=>String(i.store.id)===String(sid)); return item?derive(item):null; }
 function photos(labels){ return `<div class="photo-row">${labels.map(l=>`<div class="photo">${l}</div>`).join('')}</div>`; }
 function detailGenericResults(q){return (q.components||[]).filter(c=>Object.prototype.hasOwnProperty.call(q.responses||{},c.id)).map(c=>{const a=q.responses[c.id],g=c.cfg||{};let body='';if(c.kind==='confirm')body=(a.checks||[]).map((checked,i)=>`<label style="display:block"><input type="checkbox" disabled ${checked?'checked':''}>${esc(g.items?.[i]||g.text||'')}</label>`).join('');else if(c.kind==='form')body=(g.fields||[]).map((f,i)=>a.values?.[i]===undefined?'':`<div>${esc(f.name||'')}：${esc(Array.isArray(a.values[i])?a.values[i].join('、'):a.values[i])}</div>`).join('');else body=(a.files||[]).map(f=>detailMedia(q.demoRecord&&!f.id?{...f,demoPlaceholder:c.kind==='file'?'document':'photo'}:f)).join('');return body?`<section class="box"><b>${esc(c.title||'')}</b><div style="margin-top:8px">${body}</div></section>`:'';}).join('');}
 function submissionBlock(it){const q=executionSource(it);if(!q)return it.st==='已完成'?'<div class="warn-bar">此历史任务标记为已完成，但未保存执行回执；无法还原具体提交或发布内容。</div>':'<div class="small">暂无已保存的执行结果。</div>';let h=q.demoRecord?'<div class="info-bar">原型演示记录：以下回执和链接用于体验流程，不是真实门店提交；演示素材不代表实拍文件。</div>':'';if(q.completedAt)h+=detailField('完成时间',q.completedAt);if(q.termination)h+=`<div class="warn-bar">任务已终止 · ${esc(q.termination.by)} · ${esc(q.termination.at)}<br>${esc(q.termination.reason)}</div>`;
@@ -1855,14 +2053,13 @@ function openInst(pid, sid){
     ${it.trans?`<div class="dsec" style="padding-top:12px"><div class="warn-bar">已逾期转办给 <b>${it.handler}</b>（转办时间 ${fmt(it.transAt)}）。${it.pausedReq?'豁免审批中，升级计时已暂停。':it.esc?`转办后已满 ${rule.M} 天，已升级总部（${RULES.topNotify}），总部只督办、不改处理人。`:`距升级总部还剩 <b>${leftText(it.escLeftH)}</b>（自转办起满 ${rule.M} 天，到 ${fmt(todoEscalationAt(it))}）。`}</div></div>`:''}
     ${mg.multi?`<div class="dsec" style="padding-top:${it.trans?0:12}px"><div class="info-bar">直属管理人规则：「${RULES.order.join(' > ')}」，同级多人取<b>${RULES.tie}</b> → ${mg.name}（录入 ${mg.t}）。</div></div>`:''}
     <section data-store-view="timeline">    ${todoChainHTML(it)}
-    <div class="dsec"><div class="drawer-section-title">豁免处理进度</div>${exemptionProgressHTML(it,true)}</div>
+    <div class="dsec"><div class="drawer-section-title">豁免处理进度</div>${exemptionOverviewHTML(it)}</div>
     <div class="dsec"><div class="drawer-section-title">通知记录</div>${notis.length?`<table class="mini-table" style="font-size:12px"><thead><tr><th>时间</th><th>接收人</th><th>渠道</th><th>结果</th></tr></thead><tbody>${notis.map(l=>`<tr><td>${fmt(l.t)}</td><td>${esc(l.n.who)}</td><td>${esc(plainTaskText(l.n.ch))}</td><td>${esc(l.n.res)}</td></tr>`).join('')}</tbody></table>`:'<div class="small">暂无</div>'}</div>
     </section><section data-store-view="result"><div class="dsec"><div class="drawer-section-title">执行结果</div>${submissionBlock(it)}</div>
 </section>
    </div>
    <div class="act-bar">
     ${todoCan(it,'followup')?`<button class="btn btn-sm btn-primary" onclick="openTodoAction('${pid}',${storeArg(sid)})">${todoFollowLabel(it)}</button>`:''}
-    ${todoCan(it,'approve')?`<button class="btn btn-sm btn-primary" onclick="exemptApprove('${pid}',${storeArg(sid)},true,${esc(JSON.stringify(todoTaskStamp(it)))})">批准豁免</button><button class="btn btn-sm btn-light" onclick="exemptApprove('${pid}',${storeArg(sid)},false,${esc(JSON.stringify(todoTaskStamp(it)))})">驳回申请</button>`:''}
     ${canNudge?`<button class="btn btn-sm btn-primary" ${nudgeRemaining(it)?'disabled':''} onclick="nudgeInst(getInst('${pid}',${storeArg(sid)}));openInst('${pid}',${storeArg(sid)})">${nudgeRemaining(it)?'已催办':todoNudgeLabel(it)}</button>`:''}
     ${canProxy?`<button class="btn btn-sm btn-light" onclick="proxyDo('${pid}',${storeArg(sid)})">代办提交</button>`:''}
      ${activeTabKey==='task_track'&&!p.multiExecutionSample&&!it.termination&&!p.termination?`<button class="btn btn-sm btn-light" onclick="openTerminateStore('${pid}',${storeArg(sid)})">终止门店任务</button>`:''}
@@ -1974,8 +2171,9 @@ function todoMarkets(rows){
  const markets=new Map(rows.map(({store})=>[todoMarketKey(store),storeMarketName(store)]));
  return [...markets].sort((a,b)=>a[1].localeCompare(b[1],'zh-CN'));
 }
-function todoManager(i,grant){
- if(!grant?.manager||(i.trans?i.handler:i.mgr.name)!==TODO_ACCOUNT.name)return null;
+function todoManager(i,grant,forApproval=false){
+ const owner=forApproval||!i.trans?i.mgr.name:i.handler;
+ if(!grant?.manager||owner!==TODO_ACCOUNT.name)return null;
  for(const [members,role] of [[i.store.rm,'区域经理'],[i.store.ag,'代理商']]){
   if(members?.some(m=>m.n===TODO_ACCOUNT.name))return {name:TODO_ACCOUNT.name,role};
  }
@@ -1999,28 +2197,31 @@ function pendingPersonalExemptions(q){
  if(isPersonalExemptionTerminal(q))return [];
  return Object.values(q?.personalExemptions||{}).filter(request=>request.status==='pending').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
 }
-function pendingPersonalExemption(i){
- return i.pausedReq?null:pendingPersonalExemptions(i.appSubmission)[0]||null;
+function hasPendingPersonalExemption(i){
+ return !i.pausedReq&&pendingPersonalExemptions(executionSource(i)).length>0;
 }
 function markStoreExempt(q,at){
  Object.assign(q,{status:'exempt',exemptedAt:at,overdue:false,trans:false,esc:false,selfTimeout:false});
  closePendingPersonalExemptions(q,at);
 }
-function applyPersonalExemptionDecision(q,request,approved,actor,at){
- const current=q.personalExemptions?.[request.memberId];
- if(!current||current.requestId!==request.requestId||current.status!=='pending')throw Error('豁免申请已变化');
- const result={...current,status:approved?'approved':'rejected',decisionAt:at,decidedBy:actor.name,decidedRole:actor.role};
- q.personalExemptions[request.memberId]=result;
- q.personalExemptionHistory=[...(q.personalExemptionHistory||[]),result];
+function applyPersonalExemptionDecisions(q,requests,approved,actor,at,decisionReason){
+ const results=requests.map(request=>{
+  const result={...q.personalExemptions[request.memberId],status:approved?'approved':'rejected',
+   decisionAt:at,decidedBy:actor.name,decidedRole:actor.role,decisionReason};
+  q.personalExemptions[request.memberId]=result;
+  return result;
+ });
+ q.personalExemptionHistory=[...(q.personalExemptionHistory||[]),...results];
+ const current=results.at(-1);
  const required=q.participants.filter(member=>q.personalExemptions[member.id]?.status!=='approved');
  const completed=m=>q.type==='video'?q.videoRuns?.[m.id]?.status==='published':!!q.memberWork?.[m.id]?.submittedAt;
  if(approved&&!required.length){
-  const decision={requestId:current.requestId,requestedAt:current.at,approved:true,at,by:actor.name,role:actor.role,source:'last_personal'};
+  const decision={requestId:current.requestId,requestedAt:current.at,approved:true,at,by:actor.name,role:actor.role,source:'last_personal',applicant:current.memberName,reason:current.reason};
   Object.assign(q,{exemptionScope:'store',exemptionRequestId:current.requestId,exemptionAt:current.at,
    exemptionReason:current.reason,exemptionApplicant:current.memberName,exemptionDecision:decision,
    exemptionHistory:[...(q.exemptionHistory||[]),decision]});
   markStoreExempt(q,at);
-  return result;
+  return;
  }
  if(approved&&q.completionMode==='all'&&required.every(completed)){
   q.status=q.type==='video'?'published':'done';q.completedAt=at;q.trans=false;q.esc=false;q.overdue=false;
@@ -2034,19 +2235,18 @@ function applyPersonalExemptionDecision(q,request,approved,actor,at){
    if(lead?.[key]===undefined)delete q[key];else q[key]=lead[key];
   }
  }
- return result;
 }
 function todoActor(i,kind){
  if(!todoActive(i))return null;
  const grant=TODO_ACCOUNT.markets.get(todoMarketKey(i.store));
  const manager=todoManager(i,grant);
- if(kind==='approve')return manager&&(i.pausedReq||pendingPersonalExemption(i))?manager:null;
+ if(kind==='approve')return i.pausedReq||hasPendingPersonalExemption(i)?todoManager(i,grant,true):null;
  if(kind==='proxy')return i.appSubmission?.completionMode!=='all'&&manager&&i.trans&&!i.pausedReq&&i.plan.type==='generic'&&!(i.plan.components||[]).some(c=>c.kind==='photo'&&c.cfg.cameraOnly)?manager:null;
  if(kind!=='followup'&&kind!=='nudge')return null;
- if(grant?.hq&&(i.pausedReq?exemptionEscalated(i):todoEscalated(i))){
+ if(grant?.hq&&(i.pausedReq||hasPendingPersonalExemption(i)?exemptionEscalated(i):todoEscalated(i))){
   return {name:TODO_ACCOUNT.name,role:'总部'};
  }
- return manager&&i.trans&&!i.pausedReq?manager:null;
+ return manager&&i.trans&&!i.pausedReq&&!hasPendingPersonalExemption(i)?manager:null;
 }
 function todoFollowLabel(i){return todoActor(i,'followup')?.role==='总部'?'记录督办':'记录跟进';}
 function todoNudgeLabel(i){return todoActor(i,'nudge')?.role==='总部'?'催办管理人':'催办店长';}
@@ -2054,14 +2254,18 @@ function todoActive(i){return planIssued(i.plan)&&!['待下发','已完成','已
 function todoEscalationAt(i){return i.transAt?addH(i.transAt,((i.plan.rules||RULES).M*24)+(i.transferPausedMs||i.appSubmission?.transferPausedMs||0)/3600000):null;}
 function todoEscalated(i){return !!i.esc;}
 /* 豁免逾期流转：所属管理人收到豁免申请满 M 天（沿用升级时限）仍未审批 → 升级总部催办，总部不接批 */
-function exemptionEscalationAt(i){const at=i.exemptReq?.at;return (i.pausedReq&&at)?addH(at,((i.plan.rules||RULES).M*24)):null;}
+function exemptionEscalationAt(i){
+ const at=i.pausedReq?i.exemptReq?.at:pendingPersonalExemptions(executionSource(i))[0]?.at;
+ const date=at instanceof Date?at:at?new Date(String(at).replace(' ','T')):null;
+ return date&&Number.isFinite(+date)?addH(date,(i.plan.rules||RULES).M*24):null;
+}
 function exemptionEscalated(i){const at=exemptionEscalationAt(i);return !!(at&&+NOW>=+at);}
-function hqNudgeTarget(i){if(exemptionEscalated(i))return {name:i.trans?i.handler:i.mgr.name,role:i.trans?i.handlerRole:i.mgr.role};return {name:i.handler,role:i.handlerRole};}
+function hqNudgeTarget(i){if(exemptionEscalated(i))return {name:i.mgr.name,role:i.mgr.role};return {name:i.handler,role:i.handlerRole};}
 function todoCan(i,kind){return activeTabKey==='task_todo'&&!!todoActor(i,kind);}
 function todoBucket(i){
  if(!todoActive(i))return null;
  const followup=todoActor(i,'followup');
- if(i.pausedReq||todoActor(i,'approve'))return todoActor(i,'approve')||followup?'approve':null;
+ if(i.pausedReq||hasPendingPersonalExemption(i))return todoActor(i,'approve')||followup?'approve':null;
  return followup?'follow':null;
 }
 function ensureTodoSamples(){
@@ -2097,11 +2301,11 @@ function ensureTodoSamples(){
  }
  PLANS.unshift(...newPlans);
 }
-function todoTaskStamp(i){return JSON.stringify([i.appSubmission?.revision||0,i.plan.revision||0,i.st,i.pausedReq,i.trans,i.handler,i.exemptReq?.requestId||i.appSubmission?.exemptionRequestId||'',i.exemptReq?.at?fmt0(i.exemptReq.at):'']);}
+function todoTaskStamp(i){return JSON.stringify([i.appSubmission?.revision||0,i.plan.revision||0,i.st,i.pausedReq,i.trans,i.handler,i.exemptReq?.requestId||i.appSubmission?.exemptionRequestId||'',i.exemptReq?.at?fmt0(i.exemptReq.at):'',pendingPersonalExemptions(executionSource(i)).map(r=>[r.memberId,r.requestId])]);}
 function todoEvents(i){return executionSource(i)?.managementFollowups||i.managementFollowups||[];}
 function todoSummary(i){
  const e=todoEvents(i).slice(-1)[0],due=e?.nextAt&&Number.isFinite(+pd(e.nextAt))&&+pd(e.nextAt)<=+NOW;
- const text=i.pausedReq?'等待豁免审批':pendingPersonalExemption(i)?'个人豁免待审批':due?'跟进已到期':e?.progress||'待首次跟进';
+ const text=i.pausedReq?'等待豁免审批':hasPendingPersonalExemption(i)?'个人豁免待审批':due?'跟进已到期':e?.progress||'待首次跟进';
  const detail=e?[e.by+' · '+e.role,e.at,e.progress,e.note,e.nextAt?'下次跟进：'+e.nextAt:''].filter(Boolean).join('\n'):'尚无人工跟进记录';
  return `<div class="todo-summary" title="${esc(detail)}" style="color:${due&&!i.pausedReq?'#e6a23c':'#909399'}">${esc(text)}</div>`;
 }
@@ -2130,7 +2334,7 @@ function commitTodoAction(pid,sid,kind,data={},stamp){
   const key=p.branch==='graphic'?'xc_chub_private_tasks':'xc_chub_generic_tasks',queueBefore=readTaskStorage(key),queue=JSON.parse(queueBefore||'[]'),idx=queue.findIndex(q=>q.sourcePlanId===pid&&String(q.storeId)===String(sid));if(!Array.isArray(queue))throw Error('任务记录异常');
   if(stamp!==undefined&&todoTaskStamp(it)!==stamp)throw Error('任务版本已更新，当前输入已保留');
   const original=idx>=0?queue[idx]:null;if(original&&['done','published','exempt','cancelled','scheduled'].includes(original.status))throw Error('共享任务已经结束或尚未下发');const q=original?clone(original):null,next={...p,revision:(p.revision||1)+1,inst:p.inst.map(i=>({...i,logs:[...(i.logs||[])]}))};next.inst.forEach(i=>i.plan=next);const target=next.inst.find(i=>String(i.store.id)===String(sid)),at=fmt0(NOW);
-  let act,eventId=data.eventId||'TODO_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),logType=kind,note=null,rec=null;
+  let act,personalActs,eventId=data.eventId||'TODO_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),logType=kind,note=null,rec=null;
   if(kind==='followup'){
    if(!data.note?.trim())throw Error('请填写处理记录');if(data.nextAt&&(!Number.isFinite(+pd(data.nextAt))||pd(data.nextAt)<=NOW))throw Error('下次跟进时间无效');
    if(todoEvents(it).some(e=>e.eventId===eventId))return true;
@@ -2139,18 +2343,30 @@ function commitTodoAction(pid,sid,kind,data={},stamp){
    const previous=q?.lastNudgeAt||it.nudge;if(previous&&(+NOW-(previous instanceof Date?+previous:+new Date(String(previous).replace(' ','T'))))<RULES.nudgeH*3600000)throw Error('同一门店任务 '+RULES.nudgeH+' 小时内已催办，请稍后再试');
    rec=actor.role==='总部'?hqNudgeTarget(it):{name:it.store.boss,role:'店长'};const recipient=rec.name;act=(actor.role==='总部'?'总部催办管理人':'管理侧催办店长')+' '+recipient+'，请跟进当前任务';note={who:recipient,ch:'本地任务消息',res:q?'已记录，真实推送未接入':'仅本地记录，无共享 App 任务'};target.nudge=new Date(NOW);if(q){q.lastNudgeAt=at;q.lastNudgeRecipient=recipient;q.lastNudgeRecipientRole=rec.role;}
   }else if(kind==='approve'){
-   const personal=pendingPersonalExemption(it);
-   if(personal&&q){
-    applyPersonalExemptionDecision(q,personal,!!data.approved,actor,at);
+   const selections=data.selections||[data];
+   const requests=selections.map(selection=>exemptionTarget(it,selection.scope,selection.requestId,selection.memberId,q||{}));
+   if(!requests.length||requests.some(request=>!request)||
+      new Set(requests.map(request=>request.requestId)).size!==requests.length||
+      (requests.length>1&&requests.some(request=>request.scope!=='personal'))){
+    throw Error('申请已处理或状态已更新，请重新选择');
+   }
+   const request=requests[0];
+   if(typeof data.approved!=='boolean')throw Error('请选择审批结果');
+   const decisionReason=String(data.decisionReason||'').trim();
+   if(!data.approved&&(!decisionReason||decisionReason.length>500))throw Error('请填写 1–500 字的驳回理由');
+   if(request.scope==='personal'){
+    applyPersonalExemptionDecisions(q,requests,data.approved,actor,at,decisionReason);
     target.acted=true;
-    act=(data.approved?'已批准个人豁免：':'已驳回个人豁免：')+personal.memberName;
+    personalActs=requests.map(personal=>(data.approved?'已批准个人豁免：':'已驳回个人豁免：')+personal.memberName+
+     (data.approved?'':'；驳回理由：'+decisionReason));
     if(q.exemptionDecision?.source==='last_personal'&&q.status==='exempt'){
      Object.assign(target,{st:'已豁免',code:'X',pausedReq:false,exemptReq:null,exemptionDecision:q.exemptionDecision,exemptionHistory:clone(q.exemptionHistory)});
-     act+='，最后一位执行人获批，门店已豁免';
+     personalActs[personalActs.length-1]+='，最后一位执行人获批，门店已豁免';
     }
    }else{
-   if(q&&q.status!=='exempting')throw Error('豁免申请已变化');const requested=q?.exemptionAt||fmt0(it.exemptReq.at),requestId=q?.exemptionRequestId||it.exemptReq?.requestId||'LOCAL_'+pid+'_'+sid+'_'+requested;
-   if(data.requestId&&data.requestId!==requestId)throw Error('豁免申请版本已更新');const pausedMs=Math.max(0,+NOW-+pd(requested)),decision={requestId,requestedAt:requested,approved:!!data.approved,at,by:actor.name,role:actor.role};
+   if(q&&q.status!=='exempting')throw Error('豁免申请已变化');const requested=request.at,requestId=request.requestId;
+   const requestedDate=requested?new Date(String(requested).replace(' ','T')):null;
+   const pausedMs=requestedDate&&Number.isFinite(+requestedDate)?Math.max(0,+NOW-+requestedDate):0,decision={requestId,requestedAt:requested,approved:data.approved,at,by:actor.name,role:actor.role,applicant:request.memberName,reason:request.reason,decisionReason};
    target.exemptionDecision=decision;target.exemptionHistory=[...(q?.exemptionHistory||raw.exemptionHistory||[]),decision];target.pausedReq=false;target.exemptReq=null;target.acted=true;
    if(q){q.exemptionDecision=decision;q.exemptionHistory=clone(target.exemptionHistory);q.exemptionPausedMs=(q.exemptionPausedMs||0)+pausedMs;}
    if(data.approved){target.st='已豁免';target.code='X';if(q)markStoreExempt(q,at);}
@@ -2161,14 +2377,82 @@ function commitTodoAction(pid,sid,kind,data={},stamp){
    }
    act=data.approved?'豁免申请已批准，本任务无需继续提交':'豁免申请已驳回，恢复执行并保留原内容';
    }
+   if(!data.approved&&!personalActs)act+='；驳回理由：'+decisionReason;
   }else throw Error('不支持的操作');
-  target.logs.push({t:new Date(NOW),cls:kind==='approve'?'warn':'blue',txt:actor.name+'：'+act,eventId,n:note});
-  const changes={};if(q){q.log=[...(q.log||[]),{eventId,type:logType,at,who:actor.name,actorRole:actor.role,act,...(note?{n:note,recipient:note.who,recipientRole:rec.role}:{})}];q.revision=(q.revision||1)+1;q.updatedAt=new Date().toISOString();queue[idx]=q;changes[key]=JSON.stringify(queue);target.appSubmission=q;if(p.branch==='graphic')target.privateSubmission=q;}
+  const events=(personalActs||[act]).map((text,index)=>({act:text,eventId:index?eventId+'_'+index:eventId}));
+  target.logs.push(...events.map(event=>({t:new Date(NOW),cls:kind==='approve'?'warn':'blue',
+   txt:actor.name+'：'+event.act,eventId:event.eventId,n:note})));
+  const changes={};if(q){q.log=[...(q.log||[]),...events.map(event=>({...event,type:logType,at,who:actor.name,actorRole:actor.role,
+   ...(note?{n:note,recipient:note.who,recipientRole:rec.role}:{})}))];q.revision=(q.revision||1)+1;q.updatedAt=new Date().toISOString();queue[idx]=q;changes[key]=JSON.stringify(queue);target.appSubmission=q;if(p.branch==='graphic')target.privateSubmission=q;}
   const plans=PLANS.map(o=>o.id===pid?next:o);changes.xc_chub_plans_v2=serializePlans(plans);if(!writeTaskBatch(changes,{xc_chub_plans_v2:planBefore,...(q?{[key]:queueBefore}:{})}))throw Error(taskSaveError);
   PLANS.splice(0,PLANS.length,...plans);return true;
  }catch(error){showToast(error.message||'处理未保存，请重试');return false;}
 }
-function exemptApprove(pid,sid,ok,stamp){const i=getInst(pid,sid);if(!todoCan(i,'approve')){showToast('仅所属管理人可审批此豁免申请，总部仅查看');return false;}const result=commitTodoAction(pid,sid,'approve',{approved:!!ok},stamp===undefined?todoTaskStamp(i):stamp);if(result){refreshViews(pid);if(document.getElementById('d2'))openInst(pid,sid);showToast(ok?'已批准豁免':'已驳回豁免');}return result;}
+function openBatchExemptionDecision(approved){
+ const drawer=document.querySelector('#d2.exemption-queue');
+ if(!drawer)return;
+ const {pid,sid}=drawer.dataset;
+ const it=getInst(pid,sid);
+ if(!it)return;
+ const selections=[...drawer.querySelectorAll('[data-request-choice]:checked')].map(box=>{
+  const [memberId,requestId]=JSON.parse(box.value);
+  return {scope:'personal',memberId,requestId};
+ });
+ if(selections.length)showExemptionDecision(pid,sid,selections,todoTaskStamp(it),approved,true);
+}
+function openExemptionDecision([pid,sid,selection],approved){
+ showExemptionDecision(pid,sid,[selection],selection.stamp,approved,false);
+}
+function closeExemptionDecision(){
+ const drawer=document.querySelector('#d2.exemption-queue');
+ const section=drawer.querySelector('#exemptionDecision');
+ section.hidden=true;
+ section.replaceChildren();
+ drawer.querySelector('[data-queue-body]').inert=false;
+ syncExemptionSelection(drawer);
+ (drawer.decisionTrigger?.isConnected?drawer.decisionTrigger:drawer.querySelector('header button')).focus({preventScroll:true});
+}
+function showExemptionDecision(pid,sid,selections,stamp,approved,batch){
+ const it=getInst(pid,sid);
+ if(!it||!todoCan(it,'approve')){showToast('仅所属管理人可审批此豁免申请');return;}
+ const requests=selections.map(selection=>exemptionTarget(it,selection.scope,selection.requestId,selection.memberId));
+ if(requests.some(request=>!request)||todoTaskStamp(it)!==stamp){
+  refreshViews(pid);showToast('申请已变化，请核对最新状态');return;
+ }
+ const drawer=document.querySelector('#d2.exemption-queue');
+ if(!drawer||drawer.dataset.pid!==pid||drawer.dataset.sid!==String(sid))return;
+ const section=drawer.querySelector('#exemptionDecision');
+ if(!section.hidden)return;
+ const action=batch?(approved?'批量批准':'批量驳回'):(approved?'批准豁免':'驳回申请');
+ const first=requests[0];
+ const identity=JSON.stringify(todoActor(it,'approve'));
+ const title=batch?`${action} · ${requests.length} 条个人申请`:`${action} · ${first.memberName||'未记录'}`;
+ drawer.decisionTrigger=document.activeElement;
+ section.innerHTML=`<form aria-label="${esc(title)}"><h3 id="exemptionDecisionTitle">${esc(title)}</h3>
+  ${batch?`<p>${esc(requests.map(request=>request.memberName||'未记录').join('、'))}</p>`:
+   `<p>${first.scope==='personal'?'个人豁免':'全店豁免'} · 申请原因：${esc(first.reason||'未记录')}</p>`}
+  ${approved?'':`<label for="exemptionDecisionReason">${batch?'统一驳回理由（必填，应用于本次选中申请）':'驳回理由（必填）'}</label>
+   <textarea id="exemptionDecisionReason" maxlength="500" required rows="3" class="inp"></textarea>`}
+  <p class="small" role="alert" data-decision-error></p>
+  <div class="exemption-request-actions"><button type="button" class="btn btn-light" onclick="closeExemptionDecision()">取消</button>
+   <button type="submit" class="btn btn-primary">${action}</button></div></form>`;
+ section.hidden=false;
+ drawer.querySelector('[data-queue-body]').inert=true;
+ syncExemptionSelection(drawer);
+ section.querySelector('textarea,button').focus();
+ section.querySelector('form').onsubmit=event=>{
+  event.preventDefault();
+  const decisionReason=section.querySelector('textarea')?.value.trim()||'';
+  const error=section.querySelector('[data-decision-error]');
+  if(!approved&&!decisionReason){error.textContent='请填写驳回理由';return;}
+  const result=commitTodoAction(pid,sid,'approve',{selections,approved,decisionReason,identity},stamp);
+  if(!result){error.textContent='申请未处理。请核对提示，取消后重新选择。';refreshViews(pid);return;}
+  drawer.querySelectorAll('[data-request-choice]:checked').forEach(box=>{box.checked=false;});
+  closeExemptionDecision();
+  refreshViews(pid);
+  showToast(batch?`${action}成功，共 ${requests.length} 条`:`${action} · ${first.memberName}`);
+ };
+}
 function todoRows(){
  const follow=[],ap=[];
  for(const i of allInst()){
@@ -2183,19 +2467,19 @@ function todoRowActions(i,approve){
  const isHq=todoActor(i,'followup')?.role==='总部';
  const follow=todoCan(i,'followup')?`<button class="btn btn-primary btn-sm" onclick="openTodoAction(${target})">${todoFollowLabel(i)}</button>`:'';
  const nudge=nudgeButtonHTML(i);
- const approval=approve&&todoCan(i,'approve')?`<button class="btn btn-primary btn-sm" onclick="exemptApprove(${target},true,${esc(JSON.stringify(todoTaskStamp(i)))})">批准豁免</button><button class="btn btn-light btn-sm" onclick="exemptApprove(${target},false,${esc(JSON.stringify(todoTaskStamp(i)))})">驳回申请</button>`:'';
  const proxy=todoCan(i,'proxy')?`<button class="btn btn-light btn-sm" onclick="proxyDo(${target})">代办提交</button>`:'';
  const detail=`<button class="btn btn-light btn-sm" onclick="openInst(${target})">${isHq?'完整任务线':'详情'}</button>`;
- if(isHq&&follow&&approval){
+ if(isHq&&follow&&approve){
   return `<div class="todo-action-groups">
    <div class="todo-action-group" role="group" aria-label="总部督办"><span class="todo-action-group-title">总部督办</span><div class="todo-action-group-buttons">${follow}${nudge}</div></div>
-   <div class="todo-action-group" role="group" aria-label="直属审批"><span class="todo-action-group-title">直属审批</span><div class="todo-action-group-buttons">${approval}</div></div>
    <div>${detail}</div>
   </div>`;
  }
- return follow+nudge+approval+proxy+detail;
+ return follow+nudge+proxy+detail;
 }
 function renderTodo(){
+ const previousTable=contentArea.querySelector('.todo-exemption-table')?.parentElement;
+ const scrollLeft=previousTable?.scrollLeft||0;
  refreshTodoBadge();
  const rows=todoRows(),markets=todoMarkets([...rows.follow,...rows.ap]);
  if(TD.market&&!markets.some(([key])=>key===TD.market))TD.market='';
@@ -2205,8 +2489,10 @@ function renderTodo(){
  contentArea.innerHTML=`<div class="page-card"><div class="page-title">待办中心 <span class="todo-count" title="账号可见的待办门店任务，已去重">${todoCount()}</span></div>
  <div class="seg" style="margin-top:18px"><span class="${!approve?'on':''}" onclick="TD.tab='follow';TD.instance=null;renderTodo()">任务跟进（${follow.length}）</span><span class="${approve?'on':''}" onclick="TD.tab='approve';TD.instance=null;renderTodo()">豁免处理（${ap.length}）</span></div>
  <form class="todo-rolebar" onsubmit="event.preventDefault();TD.market=document.getElementById('todoMarket').value;TD.keyword=document.getElementById('todoKeyword').value.trim();TD.instance=null;renderTodo()"><label for="todoMarket">市场</label><select id="todoMarket" class="inp" style="width:160px"><option value="">全部市场</option>${markets.map(([key,label])=>`<option value="${esc(key)}" ${TD.market===key?'selected':''}>${esc(label)}</option>`).join('')}</select><input id="todoKeyword" class="inp" style="width:300px" value="${esc(TD.keyword)}" placeholder="搜索门店、任务或处理人"><button class="btn btn-primary">查询</button><button type="button" class="btn btn-light" onclick="TD.market='';TD.keyword='';TD.instance=null;renderTodo()">重置</button></form>
- ${TD.instance?'<div class="track-scope">已定位指定门店任务；当前账号的市场和任务权限仍生效。</div>':''}<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>门店 / 责任人</th><th>任务 / 当前阶段</th><th>当前处理人</th><th>转办 / 升级时间</th>${approve?'<th>豁免申请与进度</th>':''}<th>操作</th></tr></thead><tbody>${selected.map(i=>`<tr data-todo-task="${esc(i.plan.id+'::'+i.store.id)}"><td>${esc(i.store.name)}<div class="small">${esc(storeMarketName(i.store))} · ${esc(i.store.boss)}（店长）</div></td><td>${esc(i.plan.name)}<div class="small">${stTag(i)} ${esc(i.stageName||'')}</div></td><td>${esc(i.handler)}${todoSummary(i)}</td><td><div class="small">转办：${i.transAt?fmt0(i.transAt):'尚未转办'}<br>升级：${todoEscalated(i)&&todoEscalationAt(i)?fmt0(todoEscalationAt(i)):(exemptionEscalated(i)?fmt0(exemptionEscalationAt(i)):'尚未升级')}</div></td>${approve?`<td>${exemptionProgressHTML(i,true)}</td>`:''}<td>${todoRowActions(i,approve)}</td></tr>`).join('')||`<tr><td colspan="${approve?6:5}" class="center muted" style="padding:40px">当前筛选范围内暂无待办</td></tr>`}</tbody></table></div><div class="pager-text">共 ${selected.length} 条</div></div>`;
- styleTableOperations();renderPrototypeTools();
+ ${TD.instance?'<div class="track-scope">已定位指定门店任务；当前账号的市场和任务权限仍生效。</div>':''}<div style="overflow-x:auto"><table class="data-table${approve?' todo-exemption-table':''}"><thead><tr><th>门店 / 责任人</th><th>任务 / 当前阶段</th><th>当前处理人</th><th>转办 / 升级时间</th>${approve?'<th>豁免申请与进度</th>':''}<th>操作</th></tr></thead><tbody>${selected.map(i=>`<tr data-todo-task="${esc(i.plan.id+'::'+i.store.id)}"><td>${esc(i.store.name)}<div class="small">${esc(storeMarketName(i.store))} · ${esc(i.store.boss)}（店长）</div></td><td>${esc(i.plan.name)}<div class="small">${stTag(i)} ${esc(i.stageName||'')}</div></td><td>${esc(i.handler)}${todoSummary(i)}</td><td><div class="small">转办：${i.transAt?fmt0(i.transAt):'尚未转办'}<br>升级：${todoEscalated(i)&&todoEscalationAt(i)?fmt0(todoEscalationAt(i)):(exemptionEscalated(i)?fmt0(exemptionEscalationAt(i)):'尚未升级')}</div></td>${approve?`<td>${exemptionSummaryHTML(i)}</td>`:''}<td>${todoRowActions(i,approve)}</td></tr>`).join('')||`<tr><td colspan="${approve?6:5}" class="center muted" style="padding:40px">当前筛选范围内暂无待办</td></tr>`}</tbody></table></div><div class="pager-text">共 ${selected.length} 条</div></div>`;
+ const currentTable=contentArea.querySelector('.todo-exemption-table')?.parentElement;
+ if(currentTable)currentTable.scrollLeft=scrollLeft;
+ styleTableOperations();renderPrototypeTools();refreshExemptionQueue();
 }
 
 /* ============ 页面二：创建任务（同一表单：公共骨架 + 四个插槽）============ */
@@ -3595,7 +3881,22 @@ function installMultiTrackExamples(){
   memberWork:{B:confirmed},responses:confirmed.responses,personalExemptions:{A:closedRequest},personalExemptionHistory:[closedRequest],
   log:[{at:requestedAt,who:applicant.name,act:'申请个人豁免'},{at:submittedAt,who:submitter.name,act:'提交有效回执，门店任务完成'},
    {at:submittedAt,who:'系统',act:'关闭美体师 A 的个人豁免申请，原因：门店任务已完成'}]});
- for(const plan of [closure,video,generic]){
+ const pendingPlan=planFor('M205','门店服务确认 · 双人个人豁免待审批样例',false);
+ pendingPlan.role='美体师';
+ pendingPlan.recipientRoles=['美体师'];
+ const personRequest=(plan,member,hours,reason)=>({requestId:plan.id+'-EXEMPT-'+member.id,memberId:member.id,
+  memberName:member.name,at:fmt0(addH(NOW,-hours)),reason,status:'pending'});
+ add(pendingPlan,west,{status:'doing',participants:[applicant,submitter],memberWork:{},
+  personalExemptions:{A:personRequest(pendingPlan,applicant,4,'正在外出培训'),B:personRequest(pendingPlan,submitter,2,'正在协助其他门店')}});
+ const largeQueue=planFor('M206','门店服务确认 · 12 人个人豁免样例',false);
+ largeQueue.role='美体师';
+ largeQueue.recipientRoles=['美体师'];
+ const members=Array.from({length:12},(_,idx)=>({id:String(idx+1),name:'美体师 '+String(idx+1).padStart(2,'0')}));
+ const reasons=['正在外出培训','正在支援其他门店','已安排调休'];
+ add(largeQueue,west,{status:'doing',participants:members,memberWork:{},
+  personalExemptions:Object.fromEntries(members.map((member,idx)=>[member.id,
+   personRequest(largeQueue,member,14-idx,reasons[idx%reasons.length])]))});
+ for(const plan of [largeQueue,pendingPlan,closure,video,generic]){
   const existing=PLANS.findIndex(p=>p.id===plan.id);
   if(existing>=0)PLANS.splice(existing,1);
   PLANS.unshift(plan);
@@ -3605,6 +3906,17 @@ restorePlans();try{const clock=readTaskStorage('xc_chub_demo_clock');if(clock&&N
 dispatchDuePlans();
 ensureTodoSamples();
 installMultiTrackExamples();
+function installWritableExemptionSamples(){
+ const key='xc_chub_generic_tasks';
+ const before=readTaskStorage(key),queue=JSON.parse(before||'[]');
+ if(!Array.isArray(queue))return;
+ const samples=['M205','M206'].filter(id=>!queue.some(task=>task.sourcePlanId===id)).map(id=>{
+  const plan=PLANS.find(item=>item.id===id);
+  return MULTI_TRACK_EXAMPLES.get(id+'::'+plan.inst[0].store.id);
+ });
+ if(samples.length)writeTaskBatch({[key]:JSON.stringify([...queue,...samples])},{[key]:before});
+}
+try{installWritableExemptionSamples();}catch{}
 renderContentForActiveTab();
 setInterval(refreshTodoBadge,3000);
 

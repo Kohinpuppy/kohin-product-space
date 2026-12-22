@@ -8,6 +8,16 @@ window.portfolioProjects = [
     updates: [
       {
         date: "2026-12-21",
+        title: "PRD 新增悬浮目录",
+        scope: "PRD",
+        changes: [
+          "网页 PRD 支持按章节浏览和搜索，目录可收起，不占正文空间。",
+          "可直接跳转至单条通知文案、门店任务逾期汇总等小节。"
+        ],
+        checks: "打开网页 PRD 的「目录」，搜索「逾期汇总」并点击跳到对应小节。"
+      },
+      {
+        date: "2026-12-21",
         title: "确认门店任务逾期汇总发送规则",
         scope: "PRD",
         changes: [

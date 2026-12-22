@@ -171,8 +171,18 @@ function renderDetail(project) {
     }
     const frame = element("iframe", "", "prototype");
     frame.title = project.title + " · " + material.label;
-    if (isDocument) frame.setAttribute("sandbox", "");
+    const hasDirectory = isDocument && material.directory === true
+      && new URL(material.url, location.href).origin === location.origin;
+    if (isDocument) frame.setAttribute("sandbox", hasDirectory ? "allow-scripts" : "");
     else if (material.kind !== "owned-prototype") frame.setAttribute("sandbox", "allow-scripts");
+    if (hasDirectory) {
+      const directory = element("button", "目录", "outline");
+      directory.type = "button";
+      directory.disabled = true;
+      directory.onclick = () => frame.contentWindow?.postMessage("kohin-prd-open-directory", "*");
+      frame.addEventListener("load", () => { directory.disabled = false; }, { once: true });
+      actions.prepend(directory);
+    }
     frame.src = material.previewUrl || material.url;
     body.append(actions, frame);
   }

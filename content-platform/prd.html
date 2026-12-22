@@ -1869,6 +1869,13 @@
   const chapters = [...toc.querySelectorAll('.toc-chapter')];
   const empty = toc.querySelector('.toc-empty');
   search.hidden = false;
+  window.addEventListener('message', (event) => {
+    if (window.parent === window || event.source !== window.parent ||
+        event.origin !== new URL(location.href).origin ||
+        event.data !== 'kohin-prd-open-directory') return;
+    toc.open = true;
+    search.focus({ preventScroll: true });
+  });
   search.addEventListener('input', () => {
     const query = search.value.trim().toLowerCase();
     const matches = (item) => item.textContent.toLowerCase().includes(query);

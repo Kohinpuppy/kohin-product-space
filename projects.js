@@ -14,7 +14,7 @@ window.portfolioProjects = [
           "网页 PRD 支持按章节浏览和搜索，目录可收起，不占正文空间。",
           "可直接跳转至单条通知文案、门店任务逾期汇总等小节。"
         ],
-        checks: "打开网页 PRD 的「目录」，搜索「逾期汇总」并点击跳到对应小节。"
+        checks: "在项目页的 PRD 标签点预览上方「目录」，或在独立 PRD 页面打开悬浮目录。搜索「逾期汇总」并跳到对应小节。"
       },
       {
         date: "2026-12-21",
@@ -184,7 +184,7 @@ window.portfolioProjects = [
     ],
     materials: [
       { label: "更新记录", kind: "updates" },
-      { label: "PRD", url: "./content-platform/prd.html", source: "./content-platform/prd.md", kind: "document" },
+      { label: "PRD", url: "./content-platform/prd.html?v=prd-directory", source: "./content-platform/prd.md", kind: "document", directory: true },
       {
         label: "PC 端原型",
         url: "./content-platform/pc.html",

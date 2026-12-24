@@ -292,8 +292,6 @@
   .classic-fields, .classic-cards {grid-template-columns:1fr}
   .classic-query {margin-left:0}
 }
-.classic-submission-head {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px}
-.classic-submission-head h3 {margin:0}
 .classic-submissions th {background:#f5f7fb}
 .classic-submissions th:last-child {width:22%}
 .classic-submissions .classic-answer-link {border:0; background:transparent; color:#5065e2; padding:0; text-align:left}
@@ -309,24 +307,7 @@
 .classic-answer-body dl {margin-top:18px}
 .classic-answer-body dt {font-weight:600; padding:13px 0 6px; border-top:1px solid #ebeef5}
 .classic-answer-body dd {margin:0; padding-bottom:13px; color:#50556a; overflow-wrap:anywhere; white-space:pre-wrap}
-.classic-demo-form {padding:24px; background:#083932; color:#f8f5df}
-.classic-demo-form h3 {margin:0 0 18px; color:#ffdfa4; font-size:20px}
-.classic-demo-form fieldset {border:0; margin:0; padding:12px 0 16px; border-bottom:1px solid #44665d}
-.classic-demo-form legend, .classic-form-street {font-weight:600; padding:0}
-.classic-demo-form small {font-weight:400}
-.classic-form-choices {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
-.classic-form-choices label {display:flex; align-items:center; gap:5px}
-.classic-demo-form input[type=radio] {width:15px; height:15px; margin:0; accent-color:#ffd595}
-.classic-form-street {display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:16px 0}
-.classic-form-street input {flex:1 1 135px; background:transparent; border-color:#708e83; color:#fff}
-.classic-demo-form [type=submit] {width:100%; min-height:42px; border:0; border-radius:22px; background:#ffdfa4; color:#083932; font-weight:700; cursor:pointer}
-.classic-demo-form [role=status] {color:#ffe2b3; min-height:1.2em; margin:10px 0 0}
 .classic-detail-actions {display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.classic-table-scroll {overflow:auto}
-.classic-share table {min-width:520px}
-.classic-share thead {background:#f5f7fb}
-.classic-share tbody th {font-weight:500}
-.classic-share p {margin:10px 0 0;color:#697386;font-size:12px}
 
 
 #bannerView{
@@ -902,22 +883,16 @@ function downloadLandingWorkbook(filename, sheets) {
   let report;
   const duration = seconds => '00:00:' + String(seconds).padStart(2, '0');
   const sourceNames = {timeline:'朋友圈入口', favorite:'微信收藏入口', unknown:'来源未知'};
-  const shareHeaders = ['分享来源','发起次数','有效访问次数','成功提交数','访问到提交转化率'];
   const sourceOf = entry => Object.hasOwn(sourceNames,entry.source) ? entry.source : 'unknown';
   const displayTime = time => time ? time.replace('T',' ') : '不限';
   const inRange = (time,start,end) => (!start || time.slice(0,16)>=start) && (!end || time.slice(0,16)<=end);
-  const percent = value => value===null ? '—' : new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:2}).format(value);
   const excelPercent = value => value===null ? '—' : {value,style:2};
   const excelDuration = seconds => ({value:seconds/86400,style:3});
-  const questionsFor = row => [
-    {key:'budget', label:'您的开店预算', choices:['3–5 万','5–10 万','10 万以上']},
-    {key:'area', label:'您的意向开店区域', choices:row.formAreas},
-    {key:'street', label:'街道或商圈'}
-  ];
+  const formQuestions = ['您的开店预算','您的意向开店区域','街道或商圈'];
   const storageKey = 'invest-current-form-submissions-v1';
   const seedSubmissions = records.filter(row => row.formAreas).map(row => ({
     pageId:row.id, at:row.date + 'T14:32:00', source:row.id===1?'timeline':'favorite',
-    answers:questionsFor(row).map(({label}, i) => ({label, value:['5–10 万',row.formAreas[1],''][i]}))
+    answers:formQuestions.map((label, i) => ({label, value:['5–10 万',row.formAreas[1],''][i]}))
   }));
   const submissions = [...seedSubmissions];
   try {
@@ -994,7 +969,9 @@ function downloadLandingWorkbook(filename, sheets) {
     const uv = sampleActive ? selected.uv : 0;
     const seconds = sampleActive ? selected.dwell : 0;
     const dwell = duration(seconds);
-    const metrics = [['UV（独立访客）',uv,uv,'人数','统计区间内独立访问落地页的访客数。'],
+    const wechatUv = Math.min(uv,2); // Sample distinct WeChat visitors in the standalone prototype.
+    const metrics = [['UV（独立访客）',uv,uv,'人','统计区间内独立访问落地页的访客数。'],
+      ['微信到访人数',wechatUv,wechatUv,'人','统计区间内从微信实际打开此落地页的独立访客数。同一访客重复打开或刷新只计一人。'],
       ['PV（页面浏览）',uv,uv,'次','统计区间内的页面浏览次数。'],
       ['平均浏览时长',dwell,excelDuration(seconds),'时:分:秒','每次访问的平均浏览时长。'],
       ['跳出率',uv?'50%':'0%',excelPercent(uv?0.5:0),'百分比','跳出访问数占总访问数的比例，沿用现有报表口径。'],
@@ -1002,23 +979,10 @@ function downloadLandingWorkbook(filename, sheets) {
       ['按钮点击率',sampleActive?selected.rate:'0%',excelPercent(sampleActive?parseFloat(selected.rate)/100:0),'百分比','落地页按钮点击率，沿用现有报表口径。'],
       ['重复访问率','0%',excelPercent(0),'百分比','发生重复访问的访客占比，沿用现有报表口径。']];
     const entries = submissions.map((entry,index)=>({entry,index})).filter(({entry})=>entry.pageId===selected.id&&within(entry.at));
-    const preferredSource = selected.id===10?'favorite':'timeline';
-    // The standalone prototype shows sample counts and browser-local submissions.
-    const share = Object.entries(sourceNames).map(([key,label])=>{
-      const initiated = key==='unknown'?null:within(selected.date+'T09:10')?(key===preferredSource?selected.uv+1:2):0;
-      const visits = key==='unknown'?Math.max(uv-2,0):key===preferredSource&&uv?1:Math.min(1,Math.max(uv-1,0));
-      const submitted = entries.filter(({entry})=>sourceOf(entry)===key).length;
-      return [label,initiated,visits,submitted,visits?submitted/visits:null];
-    });
     const dwellBand = selected.dwell<10?'0～10 秒':'10～60 秒';
-    report = {row:selected,start:start.value,end:end.value,metrics,share,entries,uv,seconds,dwellBand};
+    report = {row:selected,start:start.value,end:end.value,metrics,entries,uv,seconds,dwellBand};
     const table = (title, labels, values) => `<section class="classic-analysis"><h3>${title}</h3><table><thead><tr>${labels.map(label => '<th>' + label + '</th>').join('')}</tr></thead><tbody><tr>${uv ? values.map(value => '<td>' + value + '</td>').join('') : '<td colspan="' + labels.length + '">暂无数据</td>'}</tr></tbody></table></section>`;
     detail.querySelector('[data-metrics]').innerHTML = `<div class="classic-metrics">${metrics.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
-      <section class="classic-analysis classic-share" aria-labelledby="classic-share-title"><h3 id="classic-share-title">分享来源</h3>
-        <div class="classic-table-scroll"><table><thead><tr>${shareHeaders.map(label=>'<th scope="col">'+label+'</th>').join('')}</tr></thead>
-        <tbody>${share.map(([label,initiated,visits,submitted,rate])=>`<tr><th scope="row">${esc(label)}</th><td>${initiated ?? '—'}</td><td>${visits}</td><td>${submitted}</td><td>${percent(rate)}</td></tr>`).join('')}</tbody></table></div>
-        <p>来源按链接创建入口归因，发起次数和实际访问分别统计。</p>
-      </section>
       ${selected.formAreas ? submissionMarkup(entries) : ''}
       <h2>用户与设备数据分析</h2>
       ${table('访问频次分布', ['访问次数', '用户数', '占比', '平均停留时长'], ['1 次', uv, '100%', dwell])}
@@ -1028,7 +992,7 @@ function downloadLandingWorkbook(filename, sheets) {
 
   function submissionMarkup(rows) {
     return `<section class="classic-analysis classic-submissions" aria-labelledby="classic-submissions-title">
-      <div class="classic-submission-head"><h3 id="classic-submissions-title">表单提交记录</h3>${button('体验表单', 'try-form', 'classic-secondary')}</div>
+      <h3 id="classic-submissions-title">表单提交记录</h3>
       <table><thead><tr><th scope="col">提交时间</th><th scope="col">来源</th><th scope="col">操作</th></tr></thead>
       <tbody>${rows.map(({entry,index}) => `<tr><td>${esc(displayTime(entry.at))}</td><td>${sourceNames[sourceOf(entry)]}</td><td>${button('查看答案', 'answer-' + index, 'classic-answer-link')}</td></tr>`).join('') || '<tr><td colspan="3" class="classic-submission-empty">当前时间范围内暂无提交记录</td></tr>'}</tbody></table>
     </section>`;
@@ -1036,9 +1000,9 @@ function downloadLandingWorkbook(filename, sheets) {
 
   function exportReport() {
     if (!report || report.row!==selected) return;
-    const {row,start,end,metrics,share,entries,uv,seconds,dwellBand} = report;
+    const {row,start,end,metrics,entries,uv,seconds,dwellBand} = report;
     const questionNames = [...new Set([
-      ...(row.formAreas?questionsFor(row).map(question=>question.label):[]),
+      ...(row.formAreas?formQuestions:[]),
       ...entries.flatMap(({entry})=>entry.answers.map(answer=>answer.label))
     ])];
     downloadLandingWorkbook(row.name+'-埋点分析.xlsx',[
@@ -1047,7 +1011,6 @@ function downloadLandingWorkbook(filename, sheets) {
         ['查询开始时间',displayTime(start),'','已应用的时间范围起点。'],['查询结束时间',displayTime(end),'','已应用的时间范围终点。'],
         ['投放渠道',row.channel,'','落地页所属投放渠道。'],['创建时间',row.date+' 09:00:00','','详情页显示的落地页创建时间。'],
         ['数据说明','原型演示数据','','包括演示埋点及当前浏览器的表单提交。'],...metrics.map(([label,,value,unit,definition])=>[label,value,unit,definition])]},
-      {name:'分享来源',headers:shareHeaders,widths:[25,16,18,18,25],rows:share.map(([label,initiated,visits,submitted,rate])=>[label,initiated??'—',visits,submitted,excelPercent(rate)])},
       {name:'访次分布',headers:['访问次数','用户数','占比','平均停留时长'],rows:uv?[[1,uv,excelPercent(1),excelDuration(seconds)]]:[]},
       {name:'停留时长分布',headers:['停留时间段','访问数','占比'],rows:uv?[[dwellBand,uv,excelPercent(1)]]:[]},
       {name:'表单提交记录',headers:['提交时间','来源',...questionNames],widths:[23,23,...questionNames.map(()=>28)],rows:entries.map(({entry})=>{
@@ -1055,11 +1018,7 @@ function downloadLandingWorkbook(filename, sheets) {
         return [displayTime(entry.at),sourceNames[sourceOf(entry)],...questionNames.map(label=>answers.has(label)?answers.get(label)||'未填写':'—')];
       })},
       {name:'字段说明',headers:['工作表','字段','单位','字段口径'],widths:[20,28,14,76],rows:[
-        ['分享来源','分享来源','','按链接生成入口归因，不能据此判断本次打开位置。无来源标识归入来源未知。'],
-        ['分享来源','发起次数','次','记录 App 发起分享或收藏操作的次数。来源未知无可归因的发起事件，显示 —。'],
-        ['分享来源','有效访问次数','次','在统计区间内实际打开页面的有效会话数，同一会话刷新不重复计入。'],
-        ['分享来源','成功提交数','条','统计区间内保存成功并归到该来源的表单记录数。'],
-        ['分享来源','访问到提交转化率','百分比','成功提交数 ÷ 有效访问次数。有效访问为 0 时显示 —。'],
+        ['指标概览','微信到访人数','人','按落地页和所选时间范围统计独立微信访客，朋友圈、聊天和收藏打开合并统计。重复打开或刷新只计一人。'],
         ['访次分布','访问次数／用户数','次／人','按单个访客的访问次数分组，对应的独立访客人数。'],
         ['访次分布','占比／平均停留时长','百分比／时长','该组人数占统计访客比例，及该组访问的平均停留时长。'],
         ['停留时长分布','停留时间段／访问数','时段／次','按停留时长分组后统计访问次数。'],
@@ -1074,39 +1033,6 @@ function downloadLandingWorkbook(filename, sheets) {
     formDialog.classList.toggle('classic-answer-drawer', isDrawer);
     formDialog.innerHTML = `<header><h2 id="classic-form-title">${title}</h2><button type="button" data-classic="close-form" aria-label="关闭">×</button></header>${content}`;
     formDialog.showModal();
-  }
-
-  function showDemoForm() {
-    const fields = questionsFor(selected).map(({key,label,choices}) => choices
-      ? `<fieldset><legend>${label} <small>（选填）</small></legend><div class="classic-form-choices">${choices.map(choice => `<label><input type="radio" name="${key}" value="${esc(choice)}">${esc(choice)}</label>`).join('')}</div></fieldset>`
-      : `<label class="classic-form-street">${label} <small>（选填）</small><input type="text" name="${key}" maxlength="100"></label>`).join('');
-    openFormDialog('落地页表单演示', `<form class="classic-demo-form">
-      <h3>你还大有可为，给自己一个机会</h3>${fields}
-      <button type="submit">提交领取开店优惠</button><p role="status" data-form-status></p>
-    </form>`);
-  }
-
-  function saveDemoSubmission(form) {
-    const fields = new FormData(form);
-    const answers = questionsFor(selected).map(({key,label}) => ({label, value:String(fields.get(key) || '').trim()}));
-    if (!answers.some(({value}) => value)) {
-      form.querySelector('[data-form-status]').textContent = '请至少填写一项后提交。';
-      return;
-    }
-    const now = new Date();
-    const at = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-    submissions.unshift({pageId:selected.id, at, answers});
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(submissions.slice(0, -seedSubmissions.length)));
-    } catch { /* Submissions remain available for the current page session. */ }
-    const {start, end} = detail.querySelector('.classic-detail-info form').elements;
-    const minute = at.slice(0, 16);
-    if (start.value > minute) start.value = minute;
-    if (end.value && end.value < minute) end.value = minute;
-    formDialog.close();
-    renderMetrics();
-    detail.querySelector('.classic-submissions').scrollIntoView({block:'nearest'});
-    detail.querySelector('[data-classic="answer-0"]').focus({preventScroll:true});
   }
 
   function showAnswers(entry) {
@@ -1139,7 +1065,6 @@ function downloadLandingWorkbook(filename, sheets) {
   view.addEventListener('submit', event => {
     event.preventDefault();
     if (event.target === filters) applyFilters();
-    else if (event.target.matches('.classic-demo-form')) saveDemoSubmission(event.target);
     else renderMetrics();
   });
   view.addEventListener('click', event => {
@@ -1149,7 +1074,6 @@ function downloadLandingWorkbook(filename, sheets) {
     if (classic.startsWith('page-')) goTo(Number(classic.slice(5)));
     else if (classic.startsWith('detail-')) showDetail(records[Number(classic.slice(7)) - 1]);
     else if (classic.startsWith('answer-')) showAnswers(submissions[Number(classic.slice(7))]);
-    else if (classic === 'try-form') showDemoForm();
     else if (classic === 'export') exportReport();
     else if (classic === 'close-form') formDialog.close();
     else if (classic === 'reset') {

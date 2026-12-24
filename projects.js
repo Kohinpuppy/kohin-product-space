@@ -216,7 +216,7 @@ window.portfolioProjects = [
           "AppBanner 按人群包和资源位配置，移除权重列、调整权重入口和门店影响概率预览。按次换图采用等概率、轮内去重。",
           "保留落地页数据原界面，在详情页增加表单提交记录和问题答案查看。补齐详情页原有分析和 Excel 字段。表单记录识别站内 App、小程序及微信链接来源，保留用户名称和用户手机号。"
         ],
-        "checks": "开发与测试可对照 PRD §5 的 AC-02～12 检查配置保存、App 曝光后换图和表单回收。"
+        "checks": "PRD §2–4 已细化素材配置、投放判断、表单来源及报表导出规则。上线前待确认的口径集中在 §5。"
       }
     ],
     "materials": [
@@ -226,8 +226,8 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html?v=landing-detail-fields",
-        "source": "./investment-management/prd.md?v=landing-detail-fields",
+        "url": "./investment-management/prd.html?v=business-rules",
+        "source": "./investment-management/prd.md?v=business-rules",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true

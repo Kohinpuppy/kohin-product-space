@@ -870,9 +870,8 @@ function downloadLandingWorkbook(filename, sheets) {
       id: index + 1, date, channel,
       batch: 'LJ' + date.replaceAll('-', '') + String(market + 2).padStart(3, '0'),
       name: date.replaceAll('-', '') + (index === 9 ? '山东泰安' : markets[market]) + '招商_' + suffix,
-      formAreas: index === 0 ? ['铁东区','铁西区','立山区','千山区'] :
-        index === 9 ? ['泰山区','岱岳区','新泰市','肥城市','宁阳县','东平县'] : null,
-      uv: [2, 4, 6][index] ?? index % 19 + 1,
+      formAreas: index === 0 ? ['铁东区','铁西区','立山区','千山区'] : null,
+      uv: [12, 4, 6][index] ?? index % 19 + 1,
       rate: ['0.57%', '0.39%', '1.32%'][index] ?? (index % 37 / 20).toFixed(2) + '%',
       dwell: [0, 1, 0][index] ?? index % 52
     };
@@ -885,7 +884,7 @@ function downloadLandingWorkbook(filename, sheets) {
   let selected;
   let report;
   const duration = seconds => '00:00:' + String(seconds).padStart(2, '0');
-  const sourceNames = {friend:'好友分享链接', timeline:'朋友圈分享链接', favorite:'微信收藏入口', unknown:'来源未知'};
+  const sourceNames = {friend:'好友分享链接', timeline:'朋友圈分享链接', unknown:'来源未知'};
   const shareDefinitions = [
     ['friend','从微信实际打开 App 通过「微信好友」生成的链接，按独立访客去重。'],
     ['timeline','从微信实际打开 App 通过「微信朋友圈」生成的链接，按独立访客去重。'],
@@ -898,15 +897,27 @@ function downloadLandingWorkbook(filename, sheets) {
   const excelDuration = seconds => ({value:seconds/86400,style:3});
   const formQuestions = ['您的开店预算','您的意向开店区域','街道或商圈'];
   const storageKey = 'invest-current-form-submissions-v1';
-  const seedSubmissions = records.filter(row => row.formAreas).map(row => ({
-    pageId:row.id, at:row.date + 'T14:32:00', source:row.id===1?'timeline':'favorite',
-    answers:formQuestions.map((label, i) => ({label, value:['5–10 万',row.formAreas[1],''][i]}))
-  }));
-  const submissions = [...seedSubmissions];
+  const demoPage = records[0];
+  const demoAt = time => demoPage.date+'T'+time;
+  const demoVisits = [
+    ['10:05',1,'friend'],['10:41',2,'friend'],['11:03',1,'timeline'],['11:25',5,'timeline'],
+    ['12:01',9,''],['12:18',10,''],['13:12',3,'friend'],['13:38',11,''],
+    ['14:29',6,'timeline'],['15:41',7,'unknown'],['16:02',4,'friend'],['16:40',12,''],['17:07',8,'unknown']
+  ];
+  const submissions = [
+    ['15:45:00','unknown','10 万以上','千山区',''],
+    ['14:32:00','timeline','5–10 万','铁西区',''],
+    ['13:15:00','friend','','立山区','太平街附近'],
+    ['11:28:00','timeline','10 万以上','铁东区','站前商圈'],
+    ['10:44:00','friend','3–5 万','',''],
+    ['10:08:00','friend','5–10 万','铁东区','万达广场附近']
+  ].map(([time,source,...answers])=>({pageId:demoPage.id,at:demoAt(time),source,
+    answers:formQuestions.map((label,i)=>({label,value:answers[i]}))}));
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    if (Array.isArray(saved)) submissions.unshift(...saved);
+    if (Array.isArray(saved)) submissions.push(...saved.filter(entry=>entry.pageId===demoPage.id));
   } catch { /* The demo can also run with temporary page storage. */ }
+  submissions.sort((a,b)=>b.at.localeCompare(a.at));
 
   view.classList.add('classic-landing');
   view.innerHTML = `<section class="classic-list">
@@ -974,26 +985,33 @@ function downloadLandingWorkbook(filename, sheets) {
     }
     const within = time=>inRange(time,start.value,end.value);
     const sampleActive = within(selected.date+'T12:00');
-    const uv = sampleActive ? selected.uv : 0;
-    const seconds = sampleActive ? selected.dwell : 0;
+    const isDemo = selected===demoPage;
+    const visits = isDemo ? demoVisits.filter(([time])=>within(demoAt(time))) : [];
+    const visitsByVisitor = new Map();
+    visits.forEach(([,visitor])=>visitsByVisitor.set(visitor,(visitsByVisitor.get(visitor)||0)+1));
+    const uv = isDemo ? visitsByVisitor.size : sampleActive ? selected.uv : 0;
+    const pv = isDemo ? visits.length : uv;
+    const seconds = uv ? selected.dwell : 0;
     const dwell = duration(seconds);
-    const wechatUv = Math.min(uv,2); // Sample distinct WeChat visitors in the standalone prototype.
-    const demoSources = selected.id===1 ? ['friend','timeline'] : ['timeline','unknown'];
+    const wechatVisits = visits.filter(([, ,source])=>source);
+    const wechatUv = new Set(wechatVisits.map(([,visitor])=>visitor)).size;
     const shareSources = shareDefinitions.map(([key,definition])=>[
-      sourceNames[key],demoSources.slice(0,wechatUv).filter(source=>source===key).length,'人',definition
+      sourceNames[key],new Set(wechatVisits.filter(([, ,source])=>source===key).map(([,visitor])=>visitor)).size,'人',definition
     ]);
+    const visitGroups = uv ? (isDemo ? [1,2].map(count=>[count,[...visitsByVisitor.values()].filter(value=>value===count).length]).filter(([,users])=>users) : [[1,uv]]) : [];
+    const repeatRate = uv ? (visitGroups.find(([count])=>count===2)?.[1]||0)/uv : 0;
     const metrics = [['UV（独立访客）',uv,uv,'人','统计区间内独立访问落地页的访客数。'],
       ['微信到访人数',wechatUv,wechatUv,'人','统计区间内从微信实际打开此落地页的独立访客数。同一访客重复打开或刷新只计一人。'],
-      ['PV（页面浏览）',uv,uv,'次','统计区间内的页面浏览次数。'],
+      ['PV（页面浏览）',pv,pv,'次','统计区间内的页面浏览次数。'],
       ['平均浏览时长',dwell,excelDuration(seconds),'时:分:秒','每次访问的平均浏览时长。'],
       ['跳出率',uv?'50%':'0%',excelPercent(uv?0.5:0),'百分比','跳出访问数占总访问数的比例，沿用现有报表口径。'],
       ['完整浏览率','0%',excelPercent(0),'百分比','完整浏览的访问数占比，沿用现有报表口径。'],
       ['按钮点击率',sampleActive?selected.rate:'0%',excelPercent(sampleActive?parseFloat(selected.rate)/100:0),'百分比','落地页按钮点击率，沿用现有报表口径。'],
-      ['重复访问率','0%',excelPercent(0),'百分比','发生重复访问的访客占比，沿用现有报表口径。']];
+      ['重复访问率',+(repeatRate*100).toFixed(2)+'%',excelPercent(repeatRate),'百分比','发生重复访问的访客占比，沿用现有报表口径。']];
     const entries = submissions.map((entry,index)=>({entry,index})).filter(({entry})=>entry.pageId===selected.id&&within(entry.at));
     const dwellBand = selected.dwell<10?'0～10 秒':'10～60 秒';
-    report = {row:selected,start:start.value,end:end.value,metrics,shareSources,entries,uv,seconds,dwellBand};
-    const table = (title, labels, values) => `<section class="classic-analysis"><h3>${title}</h3><table><thead><tr>${labels.map(label => '<th>' + label + '</th>').join('')}</tr></thead><tbody><tr>${uv ? values.map(value => '<td>' + value + '</td>').join('') : '<td colspan="' + labels.length + '">暂无数据</td>'}</tr></tbody></table></section>`;
+    report = {row:selected,start:start.value,end:end.value,metrics,shareSources,entries,uv,pv,seconds,dwellBand,visitGroups};
+    const table = (title, labels, values) => `<section class="classic-analysis"><h3>${title}</h3><table><thead><tr>${labels.map(label => '<th>' + label + '</th>').join('')}</tr></thead><tbody>${values.map(row=>'<tr>'+row.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+labels.length+'">暂无数据</td></tr>'}</tbody></table></section>`;
     detail.querySelector('[data-metrics]').innerHTML = `<div class="classic-metrics">${metrics.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
       <section class="classic-analysis classic-share" aria-labelledby="classic-share-title">
         <h3 id="classic-share-title">分享来源</h3>
@@ -1003,9 +1021,9 @@ function downloadLandingWorkbook(filename, sheets) {
       </section>
       ${selected.formAreas ? submissionMarkup(entries) : ''}
       <h2>用户与设备数据分析</h2>
-      ${table('访问频次分布', ['访问次数', '用户数', '占比', '平均停留时长'], ['1 次', uv, '100%', dwell])}
+      ${table('访问频次分布', ['访问次数', '用户数', '占比', '平均停留时长'], visitGroups.map(([count,users])=>[count+' 次',users,+(users/uv*100).toFixed(2)+'%',dwell]))}
       <h2>页面时间分析</h2>
-      ${table('停留时长分布', ['停留时间段', '访问数', '占比'], [dwellBand,uv,'100%'])}`;
+      ${table('停留时长分布', ['停留时间段', '访问数', '占比'], pv?[[dwellBand,pv,'100%']]:[])}`;
   }
 
   function submissionMarkup(rows) {
@@ -1018,7 +1036,7 @@ function downloadLandingWorkbook(filename, sheets) {
 
   function exportReport() {
     if (!report || report.row!==selected) return;
-    const {row,start,end,metrics,shareSources,entries,uv,seconds,dwellBand} = report;
+    const {row,start,end,metrics,shareSources,entries,uv,pv,seconds,dwellBand,visitGroups} = report;
     const questionNames = [...new Set([
       ...(row.formAreas?formQuestions:[]),
       ...entries.flatMap(({entry})=>entry.answers.map(answer=>answer.label))
@@ -1029,8 +1047,8 @@ function downloadLandingWorkbook(filename, sheets) {
         ['查询开始时间',displayTime(start),'','已应用的时间范围起点。'],['查询结束时间',displayTime(end),'','已应用的时间范围终点。'],
         ['投放渠道',row.channel,'','落地页所属投放渠道。'],['创建时间',row.date+' 09:00:00','','详情页显示的落地页创建时间。'],
         ['数据说明','原型演示数据','','包括演示埋点及当前浏览器的表单提交。'],...metrics.map(([label,,value,unit,definition])=>[label,value,unit,definition]),...shareSources]},
-      {name:'访次分布',headers:['访问次数','用户数','占比','平均停留时长'],rows:uv?[[1,uv,excelPercent(1),excelDuration(seconds)]]:[]},
-      {name:'停留时长分布',headers:['停留时间段','访问数','占比'],rows:uv?[[dwellBand,uv,excelPercent(1)]]:[]},
+      {name:'访次分布',headers:['访问次数','用户数','占比','平均停留时长'],rows:visitGroups.map(([count,users])=>[count,users,excelPercent(users/uv),excelDuration(seconds)])},
+      {name:'停留时长分布',headers:['停留时间段','访问数','占比'],rows:pv?[[dwellBand,pv,excelPercent(1)]]:[]},
       {name:'表单提交记录',headers:['提交时间','来源',...questionNames],widths:[23,23,...questionNames.map(()=>28)],rows:entries.map(({entry})=>{
         const answers = new Map(entry.answers.map(({label,value})=>[label,value]));
         return [displayTime(entry.at),sourceNames[sourceOf(entry)],...questionNames.map(label=>answers.has(label)?answers.get(label)||'未填写':'—')];

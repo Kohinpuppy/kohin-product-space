@@ -206,7 +206,7 @@ window.portfolioProjects = [
     "title": "招商管理",
     "tag": "招商运营",
     "summary": "优化 AppBanner 多资源位投放及落地页表单回收。",
-    "updatesIntro": "按日期查看需求变更。最新需求可从上方「PRD」标签打开。",
+    "updatesIntro": "按日期查看需求变更。可从上方标签查看 PRD 和 PC 端原型。",
     "updates": [
       {
         "date": "2026-12-24",
@@ -231,6 +231,12 @@ window.portfolioProjects = [
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true
+      },
+      {
+        "label": "PC 端原型",
+        "url": "./investment-management/pc.html",
+        "kind": "owned-prototype",
+        "downloadFilename": "招商管理优化v2.0.html"
       }
     ]
   }

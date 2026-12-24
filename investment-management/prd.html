@@ -51,12 +51,11 @@
 <input type="search" id="toc-search" aria-label="搜索章节" placeholder="搜索章节" hidden>
 <nav aria-label="PRD 目录"><ul>
 <li class="toc-chapter"><a href="#section-1">1. 本期目标与范围</a></li>
-<li class="toc-chapter"><a href="#section-2">2. 人群包管理</a><ul><li class="toc-level-3"><a href="#section-2-1">REQ-01 运营经理指向与企微二维码</a></li></ul></li>
-<li class="toc-chapter"><a href="#section-3">3. AppBanner 素材配置</a><ul><li class="toc-level-3"><a href="#section-3-1">REQ-02 一条素材对应一张图、一个链接</a></li></ul></li>
-<li class="toc-chapter"><a href="#section-4">4. 投放方式与按次换图</a><ul><li class="toc-level-3"><a href="#section-4-1">REQ-03 按人群包和资源位安排轮播</a></li><li class="toc-level-3"><a href="#section-4-2">REQ-04 曝光后下次上线换图</a></li></ul></li>
-<li class="toc-chapter"><a href="#section-5">5. 落地页表单提交回收</a><ul><li class="toc-level-3"><a href="#section-5-1">REQ-05 在埋点详情查看问题与答案</a></li></ul></li>
-<li class="toc-chapter"><a href="#section-6">6. 验收用例</a></li>
-<li class="toc-chapter"><a href="#section-7">7. 上线前确认</a></li></ul></nav>
+<li class="toc-chapter"><a href="#section-3">2. AppBanner 素材配置</a><ul><li class="toc-level-3"><a href="#section-3-1">REQ-02 一条素材对应一张图、一个链接</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-4">3. 投放方式与按次换图</a><ul><li class="toc-level-3"><a href="#section-4-1">REQ-03 按人群包和资源位安排轮播</a></li><li class="toc-level-3"><a href="#section-4-2">REQ-04 曝光后下次上线换图</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-5">4. 落地页表单提交回收</a><ul><li class="toc-level-3"><a href="#section-5-1">REQ-05 在埋点详情查看问题与答案</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-6">5. 验收用例</a></li>
+<li class="toc-chapter"><a href="#section-7">6. 上线前确认</a></li></ul></nav>
 <p class="toc-empty" role="status" hidden>没有匹配的章节</p>
 </div>
 </details>
@@ -66,20 +65,12 @@
 <p>本文以招商管理 v2.0 原型及已确认的交互规则为基线。原型用于验证页面和操作，App 投放、曝光和线索归因需在实际环境联测。</p>
 <h2 id="section-1" tabindex="-1">1. 本期目标与范围</h2>
 <ul>
-<li>OBJ-01 让招商运营在现有流程内配置运营经理指向、Banner 和人群策略，减少跨资源位重复录入。</li>
+<li>OBJ-01 让招商运营在现有流程内配置 Banner 和人群投放策略，减少跨资源位重复录入。</li>
 <li>OBJ-02 让现有首页轮播同时支持固定活动和按次换图，并让运营能在落地页详情看到真实回收的表单答案。</li>
-<li>本期包括人群包管理、三个 AppBanner 资源位的素材和投放策略、落地页表单回收。落地页数据沿用现有卡片列表、筛选、分页和埋点详情。本期不实施上一版的投放对比和报表大改。</li>
+<li>本期包括三个 AppBanner 资源位的素材和投放策略，以及落地页表单回收。落地页数据沿用现有卡片列表、筛选、分页和埋点详情。本期不实施上一版的投放对比和报表大改。</li>
 <li>主要角色为招商运营、招商经理、PC／App／落地页研发和测试。运营给出题目文案及投放条件，研发负责接入，测试负责验证对应验收场景。负责人姓名和量化目标待确认。</li>
 </ul>
-<h2 id="section-2" tabindex="-1">2. 人群包管理</h2>
-<h3 id="section-2-1" tabindex="-1">REQ-01 运营经理指向与企微二维码</h3>
-<ul>
-<li>沿用创建、编辑和详情右侧抽屉。运营可在人群包记录中维护运营经理手机号和一张企微二维码。</li>
-<li>手机号为空可保存，填写时校验 11 位大陆手机号。二维码支持上传、更换、查看大图和删除。删除需确认，保存后在列表与详情同步展示。历史记录没有这些字段时展示为空或「—」。</li>
-<li>该配置关联到人群包。具体手机号与二维码的存储权限、App 是否需要额外消费该字段，由研发联测确认。</li>
-<li>对应 OBJ-01。产品规则已确认，原型已覆盖，生产读写与权限由 PC 及服务端联测。</li>
-</ul>
-<h2 id="section-3" tabindex="-1">3. AppBanner 素材配置</h2>
+<h2 id="section-3" tabindex="-1">2. AppBanner 素材配置</h2>
 <h3 id="section-3-1" tabindex="-1">REQ-02 一条素材对应一张图、一个链接</h3>
 <ul>
 <li>原有运营流程为「前端制作落地页并提供 URL → 后台登记链接 → 配人群包 → 建 Banner → 在投放方式里编排」。</li>
@@ -89,7 +80,7 @@
 <li>素材预览使用各自的页面模板。服务小结可预览纯减重、纯塑形及减重＋塑形，推荐上传 686 × 180 px，图片在现有手机展示位内居中铺满。</li>
 <li>对应 OBJ-01。PC 配置与多图上传交互已在原型覆盖，生产图片保存和关联由 PC 及服务端联测。</li>
 </ul>
-<h2 id="section-4" tabindex="-1">4. 投放方式与按次换图</h2>
+<h2 id="section-4" tabindex="-1">3. 投放方式与按次换图</h2>
 <h3 id="section-4-1" tabindex="-1">REQ-03 按人群包和资源位安排轮播</h3>
 <ul>
 <li>在原有「AppBanner → 投放方式」里选择投放人群和资源位。三个资源位采用同一种配置结构，各自保存策略。</li>
@@ -107,7 +98,7 @@
 <li>权重影响一轮内的抽取顺序。同一用户本轮覆盖各张有效素材，两个素材共用链接时仍独立计入轮换。</li>
 <li>对应 OBJ-02。生产会话边界、埋点、幂等、轮换进度以及跨端一致性由 App 与服务端共同联测。</li>
 </ul>
-<h2 id="section-5" tabindex="-1">5. 落地页表单提交回收</h2>
+<h2 id="section-5" tabindex="-1">4. 落地页表单提交回收</h2>
 <h3 id="section-5-1" tabindex="-1">REQ-05 在埋点详情查看问题与答案</h3>
 <ul>
 <li>运营提供问题、选项、排序、必填规则和成功提示，落地页前端负责开发表单并接入回收。提交记录按落地页关联，保存提交时间以及提交当时的题目与答案快照。</li>
@@ -116,9 +107,8 @@
 <li>访问与提交按落地页归总。需要区分来源时，通过跳转时携带的 Banner 标识关联。表单回收记录本身只展示本期所需的提交时间及问题答案。</li>
 <li>对应 OBJ-02。原型演示表单使用浏览器保存，生产的服务端回收、权限、来源关联和报表数据由落地页前端与服务端联测。</li>
 </ul>
-<h2 id="section-6" tabindex="-1">6. 验收用例</h2>
+<h2 id="section-6" tabindex="-1">5. 验收用例</h2>
 <ul>
-<li>AC-01 ／ REQ-01：给旧人群包填写有效手机号、上传二维码并保存，列表与详情一致。更换或确认删除后重新打开，显示最新数据；无效手机号不能保存。</li>
 <li>AC-02 ／ REQ-02：一次选中三个资源位分别上传图片，以同一人群和链接保存。列表生成三条，每条展示对应图片；缺一张图时不能保存。</li>
 <li>AC-03 ／ REQ-03：为人群包 A 排好固定活动与按次换图项。切到人群包 B 时只能选 B 可见素材和全局素材，A 的专属素材不出现在候选中。有活动但无招商计划的用户只看到有效活动。</li>
 <li>AC-04 ／ REQ-03：从一个资源位复用到两个有对应图片的资源位，核对顺序、方式及素材一一对应。缺图或目标已有策略时提示处理。</li>
@@ -126,7 +116,7 @@
 <li>AC-06 ／ REQ-04：池中素材都曝光后换轮，只剩一张时可继续展示。素材到期、被移除或用户失去资格后，重新计算并跳过空位置。</li>
 <li>AC-07 ／ REQ-05：提交一份仅填写部分选填项的表单后，在详情页筛选对应日期并查看答案。核对问题顺序、未填写项、跨页隔离，以及表单改题后旧答案仍按提交时题目显示。</li>
 </ul>
-<h2 id="section-7" tabindex="-1">7. 上线前确认</h2>
+<h2 id="section-7" tabindex="-1">6. 上线前确认</h2>
 <ul>
 <li>对齐有效曝光阈值与 App 既有会话定义。原型讨论口径为 App 在前台且素材至少 50% 可见、连续 1 秒，最终以 App 已有埋点规范和联测结果确认。</li>
 <li>确认人群包重叠时的策略合并或优先顺序，以及既有投放的迁移、灰度和回退安排。</li>

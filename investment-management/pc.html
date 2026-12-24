@@ -364,13 +364,11 @@
 
 #bannerConfigDialog{width:min(900px,100%);font-size:14px;color:#4c5266}
 #bannerConfigDialog::backdrop{background:#0008}
-#bannerConfigDialog.banner-weight-only{width:min(460px,100%)}
 .banner-dialog-head{height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 40px;color:#111}
 .banner-dialog-head h2{font-size:20px;font-weight:400;margin:0}
 .banner-dialog-head .icon-btn{font-size:26px;line-height:1;padding:0;cursor:pointer}
 .banner-form{display:flex;flex-direction:column;height:calc(100% - 50px)}
 .banner-dialog-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 234px;align-items:start;gap:20px;overflow:auto;padding:20px}
-.banner-weight-only .banner-dialog-body{grid-template-columns:minmax(0,1fr)}
 .banner-dialog-body fieldset{border:0;padding:0;margin:0;min-width:0}
 .banner-dialog-body h3{font-size:16px;line-height:24px;color:#293b4d;margin:0}
 .banner-form-main section>h3{border-bottom:1px solid #dcdfe6;padding:6px 0 8px;margin-bottom:12px}
@@ -392,11 +390,6 @@
 .banner-upload span::after{transform:translateY(-50%) rotate(90deg)}
 .banner-upload:focus-within,.banner-upload:hover{border-color:#5d78ff;color:#5d78ff}
 .banner-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-.banner-stepper{display:flex;width:min(360px,100%);height:32px}
-.banner-stepper button{width:34px;flex:none;border:1px solid #d8dbe3;background:#f5f7fa;color:#606266;font-size:16px;cursor:pointer;border-radius:4px 0 0 4px}
-.banner-stepper button:last-child{border-radius:0 4px 4px 0}
-#bannerConfigDialog .banner-stepper input{width:100%;text-align:center;appearance:textfield;border-inline:0;border-radius:0}
-.banner-stepper input::-webkit-inner-spin-button{appearance:none}
 .banner-dialog-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:20px;border-top:1px solid #e7e7e7;background:white}
 .banner-dialog-foot:empty{display:none}
 .banner-preview-panel{border:1px solid #b7b7b7;border-radius:15px;padding:27px 20px 29px;align-self:start}
@@ -442,9 +435,6 @@
 .banner-upload-row .banner-art{width:100%;height:100%;border-radius:0}
 .banner-upload-row:has([data-upload-preview]:not(:empty)) .banner-upload{opacity:0;background:#f8f8f9cc}
 .banner-upload-row:has([data-upload-preview]:not(:empty)) .banner-upload:is(:hover,:focus-within){opacity:1}
-.banner-asset-fields .banner-weight-field{display:flex;align-items:center;gap:8px;margin:0;min-width:0;color:#293b4d}
-.banner-weight-field label{white-space:nowrap}
-.banner-asset-fields .banner-stepper{width:150px;min-width:0}
 #bannerConfigDialog .banner-asset-fields [data-image-error]{grid-column:1/-1;margin-top:0}
 #bannerConfigDialog .banner-asset-fields [data-image-error]:empty{display:none}
 @media(max-width:420px){
@@ -525,12 +515,7 @@
 .banner-placement-images{display:flex;flex-wrap:wrap;gap:14px;grid-column:1/-1}
 .banner-placement-image{display:grid;gap:5px;min-width:148px}
 .banner-placement-image .banner-image-label{grid-column:auto}
-.banner-asset-fields>.banner-weight-field{grid-column:1/-1}
 .banner-preview-panel [data-image-preview-type]{display:block;max-width:100%;margin:0 auto 10px}
-@media(min-width:421px){
-  .banner-asset-fields:has(.banner-placement-image:only-child) .banner-placement-images{grid-column:1}
-  .banner-asset-fields:has(.banner-placement-image:only-child)>.banner-weight-field{grid-column:2}
-}
 .banner-strategy-copy{border:1px solid #e6eaf2;border-radius:4px;padding:9px 12px}
 .banner-strategy-copy summary{cursor:pointer}
 .banner-strategy-copy .banner-placements{margin:10px 0}
@@ -538,32 +523,7 @@
 
 #bannerView .banner-toolbar{gap:8px}
 #bannerView .banner-toolbar .btn{padding-inline:14px}
-#bannerConfigDialog.banner-ranking-dialog,#bannerConfigDialog.banner-impact-dialog{width:min(810px,100%)}
-.banner-rank-body{height:calc(100% - 50px);overflow:auto;padding:20px}
-.banner-rank-context{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:16px;color:#293b4d}
-.banner-rank-context span,.banner-impact-name,.banner-rank-note{font-size:13px;color:#606779}
-.banner-rank-filters{display:flex;align-items:end;flex-wrap:wrap;gap:10px 14px;margin-bottom:16px}
-.banner-rank-filters label{display:grid;gap:5px;min-width:0;font-size:13px}
-.banner-rank-filters select{min-width:124px}
-.banner-rank-filters .banner-rank-check{display:flex;gap:5px;align-items:center;min-height:32px}
-#bannerConfigDialog .banner-rank-check input{width:14px;height:14px;margin:0;accent-color:#5d78ff}
-.banner-rank-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:12px;background:#f4f6fc;border:1px solid #e6eaf2;border-bottom:0;border-radius:4px 4px 0 0}
-.banner-rank-summary>span{font-size:13px;color:#606779}
-.banner-rank-summary .banner-rank-selected{margin-left:auto;color:#3e57ca;font-weight:600}
-.banner-rank-table-wrap{overflow:auto}
-.banner-rank-table{width:100%;min-width:460px;border-collapse:collapse;text-align:left}
-.banner-rank-table th{white-space:nowrap;background:#f8f9fc;color:#303348}
-.banner-rank-table :is(th,td){border:1px solid #e6eaf2;padding:9px 12px;line-height:1.45;vertical-align:top}
-.banner-rank-table td:first-child{white-space:nowrap}
-.banner-rank-table small{display:block;margin-top:2px;color:#606779;font-size:12px}
-.banner-rank-table [data-current-banner]{background:#eff2ff;color:#364daa}
-.banner-rank-note{line-height:1.55;margin:12px 0 0}
-.banner-impact{margin-top:22px;border-top:1px solid #dcdfe6;padding-top:14px}
-.banner-impact-name{margin:6px 0 14px}
-.banner-impact .banner-rank-table td:nth-child(2),.banner-impact .banner-rank-table td:nth-child(3){white-space:nowrap}
 @media(max-width:900px){#bannerView .banner-toolbar{flex-wrap:wrap}}
-.banner-rank-now{height:32px;color:#3e57ca;cursor:pointer;padding-inline:4px}
-.banner-rank-now:hover{text-decoration:underline}
 #bannerView .banner-toolbar{flex-wrap:wrap}
 #bannerConfigDialog.banner-mode-dialog{width:min(820px,100%);container-type:inline-size}
 .banner-mode-dialog>form{display:flex;flex-direction:column;height:calc(100% - 50px)}
@@ -1139,137 +1099,19 @@ function downloadLandingWorkbook(filename, sheets) {
   renderList();
 })();
 
-function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
-  const demoTime = '2026-12-11T10:00';
-  const stores = [
-    {id:'anshan-worker',market:'辽宁鞍山',name:'鞍山工人街店'},
-    {id:'anshan-station',market:'辽宁鞍山',name:'鞍山站前店'},
-    {id:'anshan-south',market:'辽宁鞍山',name:'鞍山山南店'},
-    {id:'anshan-tiedong',market:'辽宁鞍山',name:'鞍山铁东店'},
-    {id:'fushun-changchun',market:'辽宁抚顺',name:'抚顺长春街店'},
-    {id:'fushun-qibai',market:'辽宁抚顺',name:'抚顺七百店'},
-    {id:'songyuan-mingzhu',market:'吉林松原',name:'松原明珠路店'},
-    {id:'songyuan-ningbo',market:'吉林松原',name:'松原宁波街店'}
-  ];
-  for (const market of audienceMarkets) {
-    if (!stores.some(store=>store.market===market)) stores.push({id:'demo:'+market,market,name:market+'演示门店'});
-  }
+function createBannerCatalog({audiences, audienceMarkets, getRows}) {
+  const anshanStores = ['anshan-worker','anshan-south'];
   const activities = [
-    {id:'activity-1212',name:'双十二活动',weight:200,start:'2026-12-08T00:00',end:'2026-12-13T23:59'},
-    {id:'activity-anshan',name:'鞍山门店活动',weight:180,start:'2026-12-08T00:00',end:'2026-12-20T23:59',storeIds:['anshan-worker','anshan-south']},
-    {id:'activity-member',name:'会员福利',weight:150,start:'2026-11-01T00:00',end:'2026-12-31T23:59'},
-    {id:'activity-winter',name:'冬季会员专场',weight:210,start:'2026-12-15T00:00',end:'2026-12-22T23:59'}
+    {id:'activity-1212',name:'双十二活动',start:'2026-12-08T00:00',end:'2026-12-13T23:59'},
+    {id:'activity-anshan',name:'鞍山门店活动',start:'2026-12-08T00:00',end:'2026-12-20T23:59',storeIds:anshanStores},
+    {id:'activity-member',name:'会员福利',start:'2026-11-01T00:00',end:'2026-12-31T23:59'},
+    {id:'activity-winter',name:'冬季会员专场',start:'2026-12-15T00:00',end:'2026-12-22T23:59'}
   ].map(row=>({...row,type:'home',activity:true}));
-  const audienceOptions = '<option value="hit">命中对应人群包</option><option value="miss">未命中人群包</option>';
-  const timeInput = '<label>预览时间<input type="datetime-local" name="previewTime" value="'+demoTime+'" required></label><button class="text-btn banner-rank-now" type="button" data-rank-now>现在</button>';
 
-  const demoMarket = audience=>audienceMarkets[audiences.indexOf(audience)];
-  function scope(row,store) {
-    if (row.storeIds) return row.storeIds.includes(store.id);
-    return !row.audience || demoMarket(row.audience)===store.market;
-  }
-
-  function exclusion(row,store,at,audience,type) {
-    if (row.type !== type) return '资源位不匹配';
-    if (!scope(row,store)) return '门店未覆盖';
-    if (row.audience && row.audience!==audience) return '未命中人群包';
-    if (at < row.start) return '投放未开始';
-    if (at > row.end) return '投放已结束';
-    return '';
-  }
-
-  const compare = (a,b) => b.weight-a.weight||a.start.localeCompare(b.start)||a.id.localeCompare(b.id);
-  function order(store,at,audience,type) {
-    return [...getRows(),...activities].filter(row=>!exclusion(row,store,at,audience,type)).sort(compare).map(asCandidate);
-  }
-
-  function asCandidate(row) {
-    return {...row,id:row.activity?row.id:row.creativeId||row.id+':legacy'};
-  }
-
-  function firstChance(items,row) {
-    const total = items.reduce((sum,item)=>sum+item.weight,0);
-    return total ? row.weight/total : 1/items.length;
-  }
-  const percent = new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:1});
-  function bindNow(container,field,render) {
-    container.querySelector('[data-rank-now]').addEventListener('click',()=>{
-      const now = new Date();
-      field.value = new Date(now-now.getTimezoneOffset()*60_000).toISOString().slice(0,16);
-      render();
-    });
-  }
-
-  function catalog(type,audience) {
-    return [...activities,...getRows()].filter(row=>row.type===type &&
-      (!row.audience || row.audience===audience) &&
-      (!row.storeIds || (audience && stores.some(store=>store.market===demoMarket(audience)&&scope(row,store)))))
-      .map(asCandidate);
-  }
-
-  function slotCandidates(slot, items) {
-    return items.filter(row=>slot.assetIds.includes(row.id));
-  }
-
-  function impactMarkup(row) {
-    return `<section class="banner-impact" aria-label="门店影响预览">
-      <h3>门店影响预览</h3>
-      <p class="banner-impact-name">${esc(row.name)} · 当前权重 ${esc(row.weight)}</p>
-      <div class="banner-rank-filters">
-        ${timeInput}
-        ${choose('顾客条件','customer',audienceOptions)}
-        <label class="banner-rank-check"><input type="checkbox" name="changedOnly">仅看概率变化</label>
-      </div>
-      <div data-rank-impact aria-live="polite"></div>
-      <p class="banner-rank-note">按候选素材均未曝光时计算成为首张的概率。</p>
-    </section>`;
-  }
-
-  function bindImpact(form,row) {
-    const fields = form.elements;
-    const result = form.querySelector('[data-rank-impact]');
-    const audienceStores = stores.filter(store=>scope(row,store));
-    function render() {
-      const at = fields.previewTime.value;
-      if (!fields.weight.value || !fields.weight.validity.valid || !at) {
-        result.textContent = '请输入有效权重和预览时间';
-        return;
-      }
-      const weight = Number(fields.weight.value);
-      const hit = fields.customer.value==='hit';
-      const results = audienceStores.flatMap(store=>{
-        const audience = hit ? audiences[audienceMarkets.indexOf(store.market)] : '';
-        const reason = exclusion(row,store,at,audience,row.type);
-        if (reason) return {store,reason};
-        const items = order(store,at,audience,row.type);
-        const {id} = asCandidate(row);
-        const candidates = [...getSlots('',row.type),...getSlots(audience,row.type).filter(slot=>audience)].filter(slot=>slot.mode==='rotate')
-          .map(slot=>({name:slot.name,items:slotCandidates(slot,items)}));
-        const affected = candidates.filter(pool=>pool.items.some(item=>item.id===id));
-        if (!affected.length) return {store,reason:'当前素材未配置到换图轮播项'};
-        return affected.map(pool=>{
-          const current = pool.items.find(item=>item.id===id);
-          const revised = {...current,weight};
-          return {store,name:pool.name,before:firstChance(pool.items,current),
-            after:firstChance(pool.items.map(item=>item.id===id?revised:item),revised)};
-        });
-      });
-      const changed = results.filter(item=>item.before!==item.after);
-      const shown = fields.changedOnly.checked ? changed : results;
-      result.innerHTML = `<div class="banner-rank-summary"><strong>覆盖 ${results.length} 家演示门店</strong><span>${changed.length} 家首张概率变化</span></div>
-        <div class="banner-rank-table-wrap"><table class="banner-rank-table"><thead><tr><th scope="col">门店</th><th scope="col">调整前</th><th scope="col">调整后</th></tr></thead><tbody>
-        ${shown.map(({store,name,reason,before,after})=>`<tr ${before!==after?'data-current-banner':''}><td>${esc(store.name)}${name?'<small>'+esc(name)+'</small>':''}</td>${reason?`<td colspan="2">${esc(reason)}</td>`:`<td>${percent.format(before)}</td><td>${percent.format(after)}</td>`}</tr>`).join('')||'<tr><td colspan="3">暂无首张概率变化</td></tr>'}
-        </tbody></table></div>`;
-    }
-    fields.weight.addEventListener('input',render);
-    fields.previewTime.addEventListener('change',render);
-    fields.customer.addEventListener('change',render);
-    fields.changedOnly.addEventListener('change',render);
-    bindNow(form,fields.previewTime,render);
-    render();
-  }
-
-  return {impactMarkup,bindImpact,catalog};
+  return (type,audience) => [...activities,...getRows()].filter(row=>row.type===type &&
+    (!row.audience || row.audience===audience) &&
+    (!row.storeIds || audienceMarkets[audiences.indexOf(audience)]==='辽宁鞍山'))
+    .map(row=>({...row,id:row.activity?row.id:row.creativeId||row.id+':legacy'}));
 }
 
 (() => {
@@ -1291,15 +1133,15 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
   }
   const packageForMarket = market=>audiences[audienceMarkets.indexOf(market)] || '';
   const samples = [
-    {...base,id:'home-1',type:'home',name:'20261127辽宁鞍山招商_首页banner',audience:audiences[0],weight:164,rate:'0.28%',assets:[
-      {id:'legacy',demo:true,link:links[0],weight:164},
-      {id:'demo-2',demo:true,link:links[0],weight:130}
+    {...base,id:'home-1',type:'home',name:'20261127辽宁鞍山招商_首页banner',audience:audiences[0],rate:'0.28%',assets:[
+      {id:'legacy',demo:true,link:links[0]},
+      {id:'demo-2',demo:true,link:links[0]}
     ]},
-    {...base,id:'scale-1',type:'scale',name:'20261127抚顺招商_扫码上称banner',audience:audiences[1],weight:100,rate:'0.98%',demo:true},
-    {...base,id:'summary-1',type:'summary',name:'20261210松原招商_服务小结Banner',audience:audiences[2],weight:100,rate:'—',start:'2026-12-10T09:00',updated:'2026-12-10 09:00:00',demo:true},
+    {...base,id:'scale-1',type:'scale',name:'20261127抚顺招商_扫码上称banner',audience:audiences[1],rate:'0.98%',demo:true},
+    {...base,id:'summary-1',type:'summary',name:'20261210松原招商_服务小结Banner',audience:audiences[2],rate:'—',start:'2026-12-10T09:00',updated:'2026-12-10 09:00:00',demo:true},
     ...fixtureMarkets.map((market,index)=>{
       const type = index < 12 ? 'home' : 'scale';
-      return {...base,id:'fixture-'+index,type,name:'20261127'+market+'招商_'+placements[type].list,weight:159-index,rate:'—',demo:true};
+      return {...base,id:'fixture-'+index,type,name:'20261127'+market+'招商_'+placements[type].list,rate:'—',demo:true};
     })
   ];
   const host = document.querySelector('#bannerView');
@@ -1315,18 +1157,17 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
   } catch {}
   try { const saved = localStorage.getItem(modeKey); hasSavedModes = Boolean(saved); modes = JSON.parse(saved) || {}; } catch {}
   // Split saved multi-image rows while preserving existing strategy references.
-  rows = rows.flatMap(({assets,market,...row})=>{
+  rows = rows.flatMap(({assets,market,weight:_legacyWeight,...row})=>{
     const fixtureMarket = row.id.startsWith('fixture-') ? fixtureMarkets[Number(row.id.slice(8))] : '';
     const audience = row.audience || packageForMarket(market ?? fixtureMarket);
     if (!assets?.length) return [{...row,audience}];
     return assets.map((asset,index)=>({...row,id:index===0?row.id:row.id+'~'+asset.id,audience,
       creativeId:row.id+':'+asset.id,name:assets.length>1?row.name+'（图片 '+(index+1)+'）':row.name,
-      image:asset.image||'',demo:Boolean(asset.demo),link:asset.link??row.link,
-      weight:asset.weight??Math.floor(row.weight/assets.length)+(index<row.weight%assets.length?1:0)}));
+      image:asset.image||'',demo:Boolean(asset.demo),link:asset.link??row.link}));
   });
   const strategyAudiences = ['',...audiences];
   const getSlots = (audience,type) => modes.audienceStrategies?.[audience]?.[type] ?? [];
-  const ranking = createBannerRanking({audiences,audienceMarkets,getRows:()=>rows,getSlots});
+  const bannerCatalog = createBannerCatalog({audiences,audienceMarkets,getRows:()=>rows});
   if (!modes.audienceStrategies) {
     const existing = Object.fromEntries(strategyAudiences.map(audience=>[audience,{}]));
     for (const type of Object.keys(placements)) {
@@ -1335,7 +1176,7 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
       for (const audience of strategyAudiences) {
         const market = audienceMarkets[audiences.indexOf(audience)] || '';
         const prior = modes.marketStrategies?.[market]?.[type];
-        const eligible = new Set(ranking.catalog(type,audience).filter(row=>prior || !audience || row.audience===audience || (row.activity&&row.storeIds)).map(row=>row.id));
+        const eligible = new Set(bannerCatalog(type,audience).filter(row=>prior || !audience || row.audience===audience || (row.activity&&row.storeIds)).map(row=>row.id));
         existing[audience][type] = (prior ?? sharedSlots).flatMap(slot=>{
           const refs = prior ? slot.assetIds||[] : remaining.get(slot.id);
           const assetIds = refs.filter(id=>eligible.has(id));
@@ -1368,8 +1209,8 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
     </form>
     <div class="banner-filter-divider"><button type="button" aria-label="收起筛选" aria-controls="bannerFilters" aria-expanded="true"><span aria-hidden="true"></span></button></div>
     <div class="banner-table-wrap"><table>
-      <colgroup>${[120,140,180,100,100,100,100,100,110,120].map(width=>'<col style="width:'+width+'px">').join('')}</colgroup>
-      <thead><tr>${['资源位类型','资源位内容','预览','权重','起始时间','结束时间','点击率','最后更新人','最后更新时间','操作'].map(label=>'<th scope="col">'+label+'</th>').join('')}</tr></thead>
+      <colgroup>${[120,140,180,100,100,100,100,110,120].map(width=>'<col style="width:'+width+'px">').join('')}</colgroup>
+      <thead><tr>${['资源位类型','资源位内容','预览','起始时间','结束时间','点击率','最后更新人','最后更新时间','操作'].map(label=>'<th scope="col">'+label+'</th>').join('')}</tr></thead>
       <tbody></tbody>
     </table></div>
     <div class="banner-pagination">
@@ -1396,9 +1237,9 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
     jump.value = page;
     host.querySelector('tbody').innerHTML = results.slice((page-1)*pageSize,page*pageSize).map(row=>`<tr>
       <td>${esc(placements[row.type].list)}</td><td>${esc(row.name)}</td><td><button class="banner-thumb" type="button" data-banner-action="detail" data-id="${esc(row.id)}" aria-label="预览 ${esc(row.name)}">${creative(row.image,row.demo)}</button></td>
-      <td>${esc(row.weight)}</td><td>${time(row.start)}</td><td>${time(row.end)}</td><td>${esc(row.rate)}</td><td>李可欣</td><td>${updatedTime(row.updated)}</td>
-      <td><div class="banner-actions">${[['weight','调整权重'],['edit','编辑'],['detail','明细']].map(([action,label])=>`<button class="text-btn" type="button" data-banner-action="${action}" data-id="${esc(row.id)}">${label}</button>`).join('')}</div></td>
-    </tr>`).join('') || '<tr><td colspan="10" class="banner-no-data">暂无数据</td></tr>';
+      <td>${time(row.start)}</td><td>${time(row.end)}</td><td>${esc(row.rate)}</td><td>李可欣</td><td>${updatedTime(row.updated)}</td>
+      <td><div class="banner-actions">${[['edit','编辑'],['detail','明细']].map(([action,label])=>`<button class="text-btn" type="button" data-banner-action="${action}" data-id="${esc(row.id)}">${label}</button>`).join('')}</div></td>
+    </tr>`).join('') || '<tr><td colspan="9" class="banner-no-data">暂无数据</td></tr>';
     host.querySelector('.banner-count').textContent = '共 '+results.length+' 条';
   }
   host.querySelector('form').addEventListener('submit',event=>{
@@ -1482,28 +1323,16 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
 
   function openConfig(action,row) {
     const creating = action === 'create';
-    const weightOnly = action === 'weight';
     const readOnly = action === 'detail';
-    const showImpact = weightOnly;
     dialog.className = 'detail-dialog';
-    dialog.classList.toggle('banner-weight-only',weightOnly);
-    dialog.classList.toggle('banner-impact-dialog',showImpact);
-    const value = row || {...base,audience:'',name:'',type:'',link:'',weight:'',start:'',end:''};
-    const title = {create:'新建Banner',edit:'编辑Banner',weight:'调整权重',detail:'资源位明细'}[action];
+    const value = row || {...base,audience:'',name:'',type:'',link:'',start:'',end:''};
+    const title = {create:'新建Banner',edit:'编辑Banner',detail:'资源位明细'}[action];
     const peers = row?.placementGroup ? rows.filter(item=>item.placementGroup===row.placementGroup) : row?[row]:[];
     const images = new Map(peers.map(item=>[item.type,{image:item.image,demo:item.demo}]));
     const selectedTypes = new Set(value.type?[value.type]:[]);
     let previewType = value.type;
     let summaryIndex = 0;
     const pendingImages = new Set();
-    const weightField = `<div class="banner-form-row banner-weight-field">
-      <label for="bannerWeight">权重：</label>
-      <div class="banner-stepper">
-        <button type="button" data-weight-step="-1" aria-label="降低权重">−</button>
-        <input id="bannerWeight" name="weight" type="number" required min="0" step="1" value="${esc(value.weight)}">
-        <button type="button" data-weight-step="1" aria-label="提高权重">＋</button>
-      </div>
-    </div>`;
     dialog.innerHTML = `<header class="banner-dialog-head"><h2 id="bannerDialogTitle">${title}</h2><button type="button" class="icon-btn" data-dismiss aria-label="关闭">×</button></header>
       <form class="banner-form">
         ${readOnly?`<div class="banner-detail-tabs" aria-label="资源位明细">
@@ -1514,7 +1343,7 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
           <tbody>${(value.history||[]).map(item=>'<tr><td>'+esc(item.at)+'</td><td>'+esc(value.by)+'</td><td>'+esc(item.label)+'</td></tr>').join('')||'<tr><td colspan="3">暂无数据</td></tr>'}</tbody></table></div>`:''}
         <div class="banner-dialog-body">
           <div class="banner-form-main"><fieldset>
-            ${weightOnly?'':`<section><h3>目标人群</h3>
+            <section><h3>目标人群</h3>
               <div class="banner-form-row"><span>圈选范围</span><div class="banner-radios">
                 <label><input type="radio" name="scope" value="all" required ${!creating&&!value.audience?'checked':''}>全局展示</label>
                 <label><input type="radio" name="scope" value="audience" ${value.audience?'checked':''}>仅针对人群包展示</label>
@@ -1525,20 +1354,18 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
                 ${Object.entries(placements).map(([type,placement])=>`<label><input type="checkbox" name="type" value="${type}" ${type===value.type?'checked disabled':''}>${placement.page}</label>`).join('')}
               </div></div>
               <label class="banner-form-row"><span>资源位内容</span><input name="name" required maxlength="100" placeholder="请输入资源位内容" value="${esc(value.name)}"></label>
-              </section>`}
-            ${weightOnly?weightField:`<div class="banner-asset-fields">
+              </section>
+            <div class="banner-asset-fields">
               <div class="banner-placement-images" data-placement-images></div>
-              ${weightField}
               <span data-image-error role="alert"></span>
-            </div>`}
-            ${weightOnly?'':`<section><h3>链接配置</h3>
+            </div>
+            <section><h3>链接配置</h3>
               <label class="banner-form-row"><span>目标链接</span><select name="link" required>${option('','请选择目标链接')}${options(value.link&&!links.includes(value.link)?[...links,value.link]:links)}</select></label></section>
               <section><h3>投放时间</h3>
-              <div class="banner-form-row"><span>时间设置</span><div class="banner-times"><input name="start" type="datetime-local" aria-label="开始时间" required value="${esc(value.start)}"> 至 <input name="end" type="datetime-local" aria-label="结束时间" required value="${esc(value.end)}"></div></div></section>`}
+              <div class="banner-form-row"><span>时间设置</span><div class="banner-times"><input name="start" type="datetime-local" aria-label="开始时间" required value="${esc(value.start)}"> 至 <input name="end" type="datetime-local" aria-label="结束时间" required value="${esc(value.end)}"></div></div></section>
           </fieldset>
-          ${showImpact?ranking.impactMarkup(row):''}
           <div data-save-error role="alert"></div></div>
-          ${weightOnly?'':'<section class="banner-preview-panel"><h3>素材预览</h3><select data-image-preview-type aria-label="预览资源位" hidden></select><div class="banner-preview" data-preview></div></section>'}
+          <section class="banner-preview-panel"><h3>素材预览</h3><select data-image-preview-type aria-label="预览资源位" hidden></select><div class="banner-preview" data-preview></div></section>
         </div>
         <footer class="banner-dialog-foot">${readOnly?'':'<button class="btn" type="button" data-dismiss>取消</button><button class="btn primary" type="submit">确认</button>'}</footer>
       </form>`;
@@ -1551,12 +1378,6 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
       form.querySelector('.banner-dialog-body').hidden = showHistory;
       form.querySelector('.banner-history').hidden = !showHistory;
     }));
-    form.querySelectorAll('[data-weight-step]').forEach(button=>button.addEventListener('click',()=>{
-      if (button.dataset.weightStep === '1') fields.weight.stepUp();
-      else fields.weight.stepDown();
-      fields.weight.dispatchEvent(new Event('input',{bubbles:true}));
-    }));
-    if (showImpact) ranking.bindImpact(form,row);
     const saveError = form.querySelector('[data-save-error]');
     const preview = form.querySelector('[data-preview]');
     const previewTypeField = form.querySelector('[data-image-preview-type]');
@@ -1587,93 +1408,87 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
       form.querySelector('[data-audience]').hidden = !targeted;
       fields.audience.required = targeted;
     };
-    if (!weightOnly) {
-      fields.link.value = value.link;
-      fields.audience.value = value.audience;
-      refreshAudience();
-      renderUploads();
-      if (readOnly) form.querySelector('fieldset').disabled = true;
-      form.addEventListener('change',event=>{
-        if(event.target.name === 'scope') refreshAudience();
-        if(event.target.name === 'type') {
-          if (event.target.checked) { selectedTypes.add(event.target.value); previewType=event.target.value; }
-          else selectedTypes.delete(event.target.value);
-          renderUploads();
-        }
-        if(event.target===previewTypeField) {
-          previewType = previewTypeField.value;
-          refreshPreview();
-        }
-        if(event.target.matches('[data-summary-preview]')) {
-          summaryIndex = Number(event.target.value);
-          refreshPreview();
-          preview.querySelector('select')?.focus();
-        }
-      });
-      const clearDateError = () => fields.end.setCustomValidity('');
-      fields.start.addEventListener('input',clearDateError);
-      fields.end.addEventListener('input',clearDateError);
-      form.querySelector('[data-placement-images]').addEventListener('change',event=>{
-        const input = event.target.closest('[data-image-placement]');
-        if (!input) return;
-        const file = input.files[0];
-        input.value = '';
-        const type = input.dataset.imagePlacement;
-        if (!file || pendingImages.has(type)) return;
-        const imageError = form.querySelector('[data-image-error]');
-        imageError.textContent = '';
-        if (!/^image[/](png|jpeg|webp|gif)$/.test(file.type)) {
-          imageError.textContent = '请选择 PNG、JPG、WebP 或 GIF 图片';
-          return;
-        }
-        pendingImages.add(type);
-        const reader = new FileReader();
-        reader.onload = ()=>{
-          pendingImages.delete(type);
-          images.set(type,{image:reader.result,demo:false});
-          if (selectedTypes.has(type)) previewType = type;
-          renderUploads();
-          saveError.textContent = '';
-        };
-        reader.onerror = ()=>{
-          pendingImages.delete(type);
-          imageError.textContent = '图片读取失败，请重新选择';
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+    fields.link.value = value.link;
+    fields.audience.value = value.audience;
+    refreshAudience();
+    renderUploads();
+    if (readOnly) form.querySelector('fieldset').disabled = true;
+    form.addEventListener('change',event=>{
+      if(event.target.name === 'scope') refreshAudience();
+      if(event.target.name === 'type') {
+        if (event.target.checked) { selectedTypes.add(event.target.value); previewType=event.target.value; }
+        else selectedTypes.delete(event.target.value);
+        renderUploads();
+      }
+      if(event.target===previewTypeField) {
+        previewType = previewTypeField.value;
+        refreshPreview();
+      }
+      if(event.target.matches('[data-summary-preview]')) {
+        summaryIndex = Number(event.target.value);
+        refreshPreview();
+        preview.querySelector('select')?.focus();
+      }
+    });
+    const clearDateError = () => fields.end.setCustomValidity('');
+    fields.start.addEventListener('input',clearDateError);
+    fields.end.addEventListener('input',clearDateError);
+    form.querySelector('[data-placement-images]').addEventListener('change',event=>{
+      const input = event.target.closest('[data-image-placement]');
+      if (!input) return;
+      const file = input.files[0];
+      input.value = '';
+      const type = input.dataset.imagePlacement;
+      if (!file || pendingImages.has(type)) return;
+      const imageError = form.querySelector('[data-image-error]');
+      imageError.textContent = '';
+      if (!/^image[/](png|jpeg|webp|gif)$/.test(file.type)) {
+        imageError.textContent = '请选择 PNG、JPG、WebP 或 GIF 图片';
+        return;
+      }
+      pendingImages.add(type);
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        pendingImages.delete(type);
+        images.set(type,{image:reader.result,demo:false});
+        if (selectedTypes.has(type)) previewType = type;
+        renderUploads();
+        saveError.textContent = '';
+      };
+      reader.onerror = ()=>{
+        pendingImages.delete(type);
+        imageError.textContent = '图片读取失败，请重新选择';
+      };
+      reader.readAsDataURL(file);
+    });
     dialog.querySelectorAll('[data-dismiss]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
     form.addEventListener('submit',event=>{
       event.preventDefault();
       if (readOnly || pendingImages.size) return;
-      let next = {...value,weight:Number(fields.weight.value)};
-      if (!weightOnly) {
-        const name = fields.name.value.trim();
-        const start = fields.start.value;
-        const end = fields.end.value;
-        if (end <= start) {
-          fields.end.setCustomValidity('结束时间须晚于开始时间');
-          fields.end.reportValidity();
-          return;
-        }
-        const missing = [...selectedTypes].find(type=>!images.get(type)?.image&&!images.get(type)?.demo);
-        if (!name || !selectedTypes.size || missing) {
-          saveError.textContent = !name?'请输入资源位内容':!selectedTypes.size?'请选择资源位':'请上传'+placements[missing].page+'的 Banner 图片';
-          return;
-        }
-        const audience = fields.scope.value==='audience'?fields.audience.value:'';
-        next = {...next,name,start,end,link:fields.link.value,audience};
+      const name = fields.name.value.trim();
+      const start = fields.start.value;
+      const end = fields.end.value;
+      if (end <= start) {
+        fields.end.setCustomValidity('结束时间须晚于开始时间');
+        fields.end.reportValidity();
+        return;
       }
+      const missing = [...selectedTypes].find(type=>!images.get(type)?.image&&!images.get(type)?.demo);
+      if (!name || !selectedTypes.size || missing) {
+        saveError.textContent = !name?'请输入资源位内容':!selectedTypes.size?'请选择资源位':'请上传'+placements[missing].page+'的 Banner 图片';
+        return;
+      }
+      const audience = fields.scope.value==='audience'?fields.audience.value:'';
+      const next = {...value,name,start,end,link:fields.link.value,audience};
       const now = new Date();
       const updated = new Date(now-now.getTimezoneOffset()*60_000).toISOString().slice(0,19).replace('T',' ');
       const group = value.placementGroup || (selectedTypes.size>1 ? row?.id || crypto.randomUUID() : undefined);
-      const changes = weightOnly ? [{...next,updated,history:[{at:updated,label:title},...(value.history||[])]}]
-        : [...selectedTypes].map(type=>{
-          const prior = peers.find(item=>item.type===type);
-          return {...next,...images.get(type),type,placementGroup:group,updated,
-            id:prior?.id||crypto.randomUUID(),creativeId:prior?.creativeId,rate:prior?.rate||'—',
-            history:[{at:updated,label:title},...(prior?.history||[])]};
-        });
+      const changes = [...selectedTypes].map(type=>{
+        const prior = peers.find(item=>item.type===type);
+        return {...next,...images.get(type),type,placementGroup:group,updated,
+          id:prior?.id||crypto.randomUUID(),creativeId:prior?.creativeId,rate:prior?.rate||'—',
+          history:[{at:updated,label:title},...(prior?.history||[])]};
+      });
       const byId = new Map(changes.map(item=>[item.id,item]));
       const updatedRows = [...changes.filter(item=>!rows.some(row=>row.id===item.id)),...rows.map(item=>byId.get(item.id)||item)];
       try {
@@ -1727,7 +1542,7 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
     }
     function bindPlacement(section,audience,type) {
       const slots = draft[audience][type];
-      const catalog = ranking.catalog(type,audience);
+      const catalog = bannerCatalog(type,audience);
       const list = section.querySelector('[data-slot-list]');
       function materialLabel(slot) {
         if (!slot.assetIds.length) return '请选择素材';
@@ -1804,14 +1619,14 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
         error.textContent = '请先配好当前轮播，并选择要复用的资源位。';
         return;
       }
-      const source = new Map(ranking.catalog(type,audience).map(asset=>[asset.id,asset]));
+      const source = new Map(bannerCatalog(type,audience).map(asset=>[asset.id,asset]));
       const copies = new Map();
       for (const target of targets) {
         if (draft[audience][target].length) {
           error.textContent = placements[target].page+'已有轮播配置，请切换到该资源位编辑。';
           return;
         }
-        const destination = ranking.catalog(target,audience);
+        const destination = bannerCatalog(target,audience);
         const mapped = slots.map(slot=>({...slot,id:crypto.randomUUID(),assetIds:slot.assetIds.map(id=>{
           const group = source.get(id)?.placementGroup;
           return group ? destination.find(asset=>asset.placementGroup===group)?.id : undefined;
@@ -1847,7 +1662,7 @@ function createBannerRanking({audiences, audienceMarkets, getRows, getSlots}) {
       const error = form.querySelector('[data-mode-error]');
       for (const audience of strategyAudiences) {
         const invalid = types.find(type=>{
-          const assets = new Set(ranking.catalog(type,audience).map(asset=>asset.id));
+          const assets = new Set(bannerCatalog(type,audience).map(asset=>asset.id));
           return draft[audience][type].some(slot=>!slot.name.trim() || !slot.assetIds.length || slot.assetIds.some(id=>!assets.has(id)));
         });
         if (!invalid) continue;

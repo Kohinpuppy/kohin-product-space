@@ -213,10 +213,10 @@ window.portfolioProjects = [
         "title": "招商管理优化 v2.0 需求基线",
         "scope": "PC · App · PRD",
         "changes": [
-          "AppBanner 按人群包和资源位配置，支持多资源位独立素材、指定素材和按次换图。",
+          "AppBanner 按人群包和资源位配置，移除权重列、调整权重入口和门店影响概率预览。按次换图采用等概率、轮内去重。",
           "保留落地页数据原界面，在详情页增加表单提交记录和问题答案查看。补齐微信好友、朋友圈链接来源及到访人数口径。"
         ],
-        "checks": "开发与测试可对照 PRD §5 的 AC-02～10 检查配置保存、App 曝光后换图和表单回收。"
+        "checks": "开发与测试可对照 PRD §5 的 AC-02～11 检查配置保存、App 曝光后换图和表单回收。"
       }
     ],
     "materials": [
@@ -226,15 +226,15 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html?v=wechat-sources",
-        "source": "./investment-management/prd.md?v=wechat-sources",
+        "url": "./investment-management/prd.html?v=no-weight",
+        "source": "./investment-management/prd.md?v=no-weight",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true
       },
       {
         "label": "PC 端原型",
-        "url": "./investment-management/pc.html?v=anshan-demo",
+        "url": "./investment-management/pc.html?v=no-weight",
         "kind": "owned-prototype",
         "downloadFilename": "招商管理优化v2.0.html"
       }

@@ -234,7 +234,7 @@ window.portfolioProjects = [
       },
       {
         "label": "PC 端原型",
-        "url": "./investment-management/pc.html?v=menu-only",
+        "url": "./investment-management/pc.html?v=share-export",
         "kind": "owned-prototype",
         "downloadFilename": "招商管理优化v2.0.html"
       }

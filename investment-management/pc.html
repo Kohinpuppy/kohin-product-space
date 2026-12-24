@@ -308,6 +308,9 @@
 .classic-answer-body dt {font-weight:600; padding:13px 0 6px; border-top:1px solid #ebeef5}
 .classic-answer-body dd {margin:0; padding-bottom:13px; color:#50556a; overflow-wrap:anywhere; white-space:pre-wrap}
 .classic-detail-actions {display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.classic-share thead {background:#f5f7fb}
+.classic-share th:last-child {width:28%}
+.classic-share p {margin:10px 0 0;color:#697386;font-size:12px}
 
 
 #bannerView{
@@ -882,7 +885,12 @@ function downloadLandingWorkbook(filename, sheets) {
   let selected;
   let report;
   const duration = seconds => '00:00:' + String(seconds).padStart(2, '0');
-  const sourceNames = {timeline:'朋友圈入口', favorite:'微信收藏入口', unknown:'来源未知'};
+  const sourceNames = {friend:'好友分享链接', timeline:'朋友圈分享链接', favorite:'微信收藏入口', unknown:'来源未知'};
+  const shareDefinitions = [
+    ['friend','从微信实际打开 App 通过「微信好友」生成的链接，按独立访客去重。'],
+    ['timeline','从微信实际打开 App 通过「微信朋友圈」生成的链接，按独立访客去重。'],
+    ['unknown','从微信打开页面，但分享来源标识缺失、无效或无法归到以上入口，按独立访客去重。']
+  ];
   const sourceOf = entry => Object.hasOwn(sourceNames,entry.source) ? entry.source : 'unknown';
   const displayTime = time => time ? time.replace('T',' ') : '不限';
   const inRange = (time,start,end) => (!start || time.slice(0,16)>=start) && (!end || time.slice(0,16)<=end);
@@ -970,6 +978,10 @@ function downloadLandingWorkbook(filename, sheets) {
     const seconds = sampleActive ? selected.dwell : 0;
     const dwell = duration(seconds);
     const wechatUv = Math.min(uv,2); // Sample distinct WeChat visitors in the standalone prototype.
+    const demoSources = selected.id===1 ? ['friend','timeline'] : ['timeline','unknown'];
+    const shareSources = shareDefinitions.map(([key,definition])=>[
+      sourceNames[key],demoSources.slice(0,wechatUv).filter(source=>source===key).length,'人',definition
+    ]);
     const metrics = [['UV（独立访客）',uv,uv,'人','统计区间内独立访问落地页的访客数。'],
       ['微信到访人数',wechatUv,wechatUv,'人','统计区间内从微信实际打开此落地页的独立访客数。同一访客重复打开或刷新只计一人。'],
       ['PV（页面浏览）',uv,uv,'次','统计区间内的页面浏览次数。'],
@@ -980,9 +992,15 @@ function downloadLandingWorkbook(filename, sheets) {
       ['重复访问率','0%',excelPercent(0),'百分比','发生重复访问的访客占比，沿用现有报表口径。']];
     const entries = submissions.map((entry,index)=>({entry,index})).filter(({entry})=>entry.pageId===selected.id&&within(entry.at));
     const dwellBand = selected.dwell<10?'0～10 秒':'10～60 秒';
-    report = {row:selected,start:start.value,end:end.value,metrics,entries,uv,seconds,dwellBand};
+    report = {row:selected,start:start.value,end:end.value,metrics,shareSources,entries,uv,seconds,dwellBand};
     const table = (title, labels, values) => `<section class="classic-analysis"><h3>${title}</h3><table><thead><tr>${labels.map(label => '<th>' + label + '</th>').join('')}</tr></thead><tbody><tr>${uv ? values.map(value => '<td>' + value + '</td>').join('') : '<td colspan="' + labels.length + '">暂无数据</td>'}</tr></tbody></table></section>`;
     detail.querySelector('[data-metrics]').innerHTML = `<div class="classic-metrics">${metrics.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
+      <section class="classic-analysis classic-share" aria-labelledby="classic-share-title">
+        <h3 id="classic-share-title">分享来源</h3>
+        <table><thead><tr><th scope="col">链接来源</th><th scope="col">到访人数</th></tr></thead>
+        <tbody>${shareSources.map(([name,count])=>`<tr><td>${name}</td><td>${count}</td></tr>`).join('')}</tbody></table>
+        <p>按链接生成时的分享入口归因。各来源独立去重，微信到访总人数跨来源去重。</p>
+      </section>
       ${selected.formAreas ? submissionMarkup(entries) : ''}
       <h2>用户与设备数据分析</h2>
       ${table('访问频次分布', ['访问次数', '用户数', '占比', '平均停留时长'], ['1 次', uv, '100%', dwell])}
@@ -1000,7 +1018,7 @@ function downloadLandingWorkbook(filename, sheets) {
 
   function exportReport() {
     if (!report || report.row!==selected) return;
-    const {row,start,end,metrics,entries,uv,seconds,dwellBand} = report;
+    const {row,start,end,metrics,shareSources,entries,uv,seconds,dwellBand} = report;
     const questionNames = [...new Set([
       ...(row.formAreas?formQuestions:[]),
       ...entries.flatMap(({entry})=>entry.answers.map(answer=>answer.label))
@@ -1010,7 +1028,7 @@ function downloadLandingWorkbook(filename, sheets) {
         ['落地页名称',row.name,'','当前导出的落地页。'],['批次ID',row.batch,'','落地页所属批次。'],
         ['查询开始时间',displayTime(start),'','已应用的时间范围起点。'],['查询结束时间',displayTime(end),'','已应用的时间范围终点。'],
         ['投放渠道',row.channel,'','落地页所属投放渠道。'],['创建时间',row.date+' 09:00:00','','详情页显示的落地页创建时间。'],
-        ['数据说明','原型演示数据','','包括演示埋点及当前浏览器的表单提交。'],...metrics.map(([label,,value,unit,definition])=>[label,value,unit,definition])]},
+        ['数据说明','原型演示数据','','包括演示埋点及当前浏览器的表单提交。'],...metrics.map(([label,,value,unit,definition])=>[label,value,unit,definition]),...shareSources]},
       {name:'访次分布',headers:['访问次数','用户数','占比','平均停留时长'],rows:uv?[[1,uv,excelPercent(1),excelDuration(seconds)]]:[]},
       {name:'停留时长分布',headers:['停留时间段','访问数','占比'],rows:uv?[[dwellBand,uv,excelPercent(1)]]:[]},
       {name:'表单提交记录',headers:['提交时间','来源',...questionNames],widths:[23,23,...questionNames.map(()=>28)],rows:entries.map(({entry})=>{
@@ -1019,6 +1037,7 @@ function downloadLandingWorkbook(filename, sheets) {
       })},
       {name:'字段说明',headers:['工作表','字段','单位','字段口径'],widths:[20,28,14,76],rows:[
         ['指标概览','微信到访人数','人','按落地页和所选时间范围统计独立微信访客，朋友圈、聊天和收藏打开合并统计。重复打开或刷新只计一人。'],
+        ['指标概览','分享来源','人','好友分享链接、朋友圈分享链接、来源未知各自去重。微信到访总人数跨来源去重，三项之和可能高于总人数。'],
         ['访次分布','访问次数／用户数','次／人','按单个访客的访问次数分组，对应的独立访客人数。'],
         ['访次分布','占比／平均停留时长','百分比／时长','该组人数占统计访客比例，及该组访问的平均停留时长。'],
         ['停留时长分布','停留时间段／访问数','时段／次','按停留时长分组后统计访问次数。'],

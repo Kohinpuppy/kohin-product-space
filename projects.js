@@ -214,9 +214,9 @@ window.portfolioProjects = [
         "scope": "PC · App · PRD",
         "changes": [
           "AppBanner 按人群包和资源位配置，支持多资源位独立素材、指定素材和按次换图。",
-          "保留落地页数据原界面，在详情页增加表单提交记录和问题答案查看。"
+          "保留落地页数据原界面，在详情页增加表单提交记录和问题答案查看。补齐微信好友、朋友圈链接来源及到访人数口径。"
         ],
-        "checks": "开发与测试可对照 PRD §5 的 AC-02～07 检查配置保存、App 曝光后换图和表单回收。"
+        "checks": "开发与测试可对照 PRD §5 的 AC-02～10 检查配置保存、App 曝光后换图和表单回收。"
       }
     ],
     "materials": [
@@ -226,15 +226,15 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html",
-        "source": "./investment-management/prd.md",
+        "url": "./investment-management/prd.html?v=wechat-sources",
+        "source": "./investment-management/prd.md?v=wechat-sources",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true
       },
       {
         "label": "PC 端原型",
-        "url": "./investment-management/pc.html?v=wechat-uv",
+        "url": "./investment-management/pc.html?v=wechat-sources",
         "kind": "owned-prototype",
         "downloadFilename": "招商管理优化v2.0.html"
       }

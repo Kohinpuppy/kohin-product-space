@@ -200,5 +200,39 @@ window.portfolioProjects = [
         downloadFilename: "内容中台-APP端原型.html"
       }
     ]
+  },
+  {
+    "id": "investment-management",
+    "title": "招商管理",
+    "tag": "招商运营",
+    "summary": "优化人群包运营经理指向、AppBanner 多资源位投放，以及落地页表单回收。",
+    "updatesIntro": "按日期查看需求变更。最新需求可从上方「PRD」标签打开。",
+    "updates": [
+      {
+        "date": "2026-12-24",
+        "title": "招商管理优化 v2.0 需求基线",
+        "scope": "PC · App · PRD",
+        "changes": [
+          "人群包增加运营经理手机号及企微二维码，沿用右侧抽屉。",
+          "AppBanner 按人群包和资源位配置，支持多资源位独立素材、指定素材和按次换图。",
+          "保留落地页数据原界面，在详情页增加表单提交记录和问题答案查看。"
+        ],
+        "checks": "开发与测试可对照 PRD §6 的 AC-01～07 检查配置保存、App 曝光后换图和表单回收。"
+      }
+    ],
+    "materials": [
+      {
+        "label": "更新记录",
+        "kind": "updates"
+      },
+      {
+        "label": "PRD",
+        "url": "./investment-management/prd.html",
+        "source": "./investment-management/prd.md",
+        "sourceFilename": "招商管理优化PRDv2.0.md",
+        "kind": "document",
+        "directory": true
+      }
+    ]
   }
 ];

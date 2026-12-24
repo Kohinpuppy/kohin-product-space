@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>招商管理优化 PRD v2.0</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+.prd-toc { position: fixed; inset-block-start: 16px; inset-inline-end: 16px; z-index: 10; }
+.prd-toc > summary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px 14px; list-style: none; cursor: pointer;
+  border: 1px solid var(--accent-line); border-radius: 10px;
+  background: var(--surface); color: var(--accent); font-weight: 700;
+}
+.prd-toc > summary::-webkit-details-marker { display: none; }
+.prd-toc > summary:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 3px; }
+.prd-toc:not([open]) > .toc-panel { display: none; }
+.toc-panel {
+  position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0;
+  display: flex; flex-direction: column; width: min(340px, calc(100vw - 32px));
+  max-height: min(72vh, calc(100dvh - 84px)); overflow: hidden;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); box-shadow: 0 8px 30px #382d3326;
+}
+.toc-panel input {
+  flex: none; width: 100%; min-height: 40px; margin-bottom: 8px; padding: 7px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit;
+}
+.toc-panel nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.toc-panel ul { list-style: none; padding: 0; margin: 0; }
+.toc-panel a { display: block; border-radius: 6px; padding: 6px 8px; font-size: .88rem; }
+.toc-panel a:hover, .toc-panel a:focus-visible { background: var(--tint); color: var(--accent); }
+.toc-panel a:focus-visible { outline-offset: -3px; }
+.toc-chapter > a { font-weight: 700; }
+.toc-chapter + .toc-chapter { margin-block-start: 6px; }
+.toc-level-3 { padding-inline-start: 12px; }
+.toc-level-4 { padding-inline-start: 26px; }
+.toc-empty { margin: 6px 8px; color: var(--muted); }
+.prd-content :is(h2, h3, h4)[id] { scroll-margin-block-start: 16px; }
+@media (max-width: 760px) {
+  .prd-toc { inset-block-start: auto; inset-block-end: max(16px, env(safe-area-inset-bottom)); }
+  .toc-panel { inset-block-start: auto; inset-block-end: calc(100% + 8px); }
+}
+</style>
+</head>
+<body class="prd-document">
+<details class="prd-toc" id="prd-toc">
+<summary>目录 <span aria-hidden="true">☰</span></summary>
+<div class="toc-panel">
+<input type="search" id="toc-search" aria-label="搜索章节" placeholder="搜索章节" hidden>
+<nav aria-label="PRD 目录"><ul>
+<li class="toc-chapter"><a href="#section-1">1. 本期目标与范围</a></li>
+<li class="toc-chapter"><a href="#section-2">2. 人群包管理</a><ul><li class="toc-level-3"><a href="#section-2-1">REQ-01 运营经理指向与企微二维码</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-3">3. AppBanner 素材配置</a><ul><li class="toc-level-3"><a href="#section-3-1">REQ-02 一条素材对应一张图、一个链接</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-4">4. 投放方式与按次换图</a><ul><li class="toc-level-3"><a href="#section-4-1">REQ-03 按人群包和资源位安排轮播</a></li><li class="toc-level-3"><a href="#section-4-2">REQ-04 曝光后下次上线换图</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-5">5. 落地页表单提交回收</a><ul><li class="toc-level-3"><a href="#section-5-1">REQ-05 在埋点详情查看问题与答案</a></li></ul></li>
+<li class="toc-chapter"><a href="#section-6">6. 验收用例</a></li>
+<li class="toc-chapter"><a href="#section-7">7. 上线前确认</a></li></ul></nav>
+<p class="toc-empty" role="status" hidden>没有匹配的章节</p>
+</div>
+</details>
+<main class="prd-content">
+<h1>招商管理优化 PRD v2.0</h1>
+<p>版本 v2.0 ｜ 整理日期 2026-12-24 ｜ 适用端 PC 后台、App、招商落地页 ｜ 状态 产品评审稿</p>
+<p>本文以招商管理 v2.0 原型及已确认的交互规则为基线。原型用于验证页面和操作，App 投放、曝光和线索归因需在实际环境联测。</p>
+<h2 id="section-1" tabindex="-1">1. 本期目标与范围</h2>
+<ul>
+<li>OBJ-01 让招商运营在现有流程内配置运营经理指向、Banner 和人群策略，减少跨资源位重复录入。</li>
+<li>OBJ-02 让现有首页轮播同时支持固定活动和按次换图，并让运营能在落地页详情看到真实回收的表单答案。</li>
+<li>本期包括人群包管理、三个 AppBanner 资源位的素材和投放策略、落地页表单回收。落地页数据沿用现有卡片列表、筛选、分页和埋点详情。本期不实施上一版的投放对比和报表大改。</li>
+<li>主要角色为招商运营、招商经理、PC／App／落地页研发和测试。运营给出题目文案及投放条件，研发负责接入，测试负责验证对应验收场景。负责人姓名和量化目标待确认。</li>
+</ul>
+<h2 id="section-2" tabindex="-1">2. 人群包管理</h2>
+<h3 id="section-2-1" tabindex="-1">REQ-01 运营经理指向与企微二维码</h3>
+<ul>
+<li>沿用创建、编辑和详情右侧抽屉。运营可在人群包记录中维护运营经理手机号和一张企微二维码。</li>
+<li>手机号为空可保存，填写时校验 11 位大陆手机号。二维码支持上传、更换、查看大图和删除。删除需确认，保存后在列表与详情同步展示。历史记录没有这些字段时展示为空或「—」。</li>
+<li>该配置关联到人群包。具体手机号与二维码的存储权限、App 是否需要额外消费该字段，由研发联测确认。</li>
+<li>对应 OBJ-01。产品规则已确认，原型已覆盖，生产读写与权限由 PC 及服务端联测。</li>
+</ul>
+<h2 id="section-3" tabindex="-1">3. AppBanner 素材配置</h2>
+<h3 id="section-3-1" tabindex="-1">REQ-02 一条素材对应一张图、一个链接</h3>
+<ul>
+<li>原有运营流程为「前端制作落地页并提供 URL → 后台登记链接 → 配人群包 → 建 Banner → 在投放方式里编排」。</li>
+<li>AppBanner 列表每个资源位的一条记录对应一张图、一个目标链接及该记录的权重。不同素材可以使用同一个落地页链接。「资源位内容」列只显示 Banner 名称。</li>
+<li>目标人群支持「全局展示」或「仅针对人群包展示」。选人群包时必须选择具体人群包。投放范围通过人群包管理，无需再单独选市场。</li>
+<li>支持小橙日记首页、扫码上称页、服务小结。配置时可同时勾选多个资源位，共用内容名称、目标链接、目标人群、投放起止和初始权重，每个资源位必须上传自己的图。保存后按资源位分别成行并保持可关联，缺少任一所选位置的图片时提示补齐。</li>
+<li>素材预览使用各自的页面模板。服务小结可预览纯减重、纯塑形及减重＋塑形，推荐上传 686 × 180 px，图片在现有手机展示位内居中铺满。</li>
+<li>对应 OBJ-01。PC 配置与多图上传交互已在原型覆盖，生产图片保存和关联由 PC 及服务端联测。</li>
+</ul>
+<h2 id="section-4" tabindex="-1">4. 投放方式与按次换图</h2>
+<h3 id="section-4-1" tabindex="-1">REQ-03 按人群包和资源位安排轮播</h3>
+<ul>
+<li>在原有「AppBanner → 投放方式」里选择投放人群和资源位。三个资源位采用同一种配置结构，各自保存策略。</li>
+<li>每个轮播项可增删、排序。「指定素材」手动选一条 Banner，「按次换图」手动选择多条。运营必须显式选择素材，候选下拉按资源位及人群范围过滤。</li>
+<li>全局策略用于全部用户。命中人群包的用户还可看到对应人群包的策略。未命中人群包、没有专属招商配置或素材超出投放期时，跳过对应招商项。符合条件的全局素材仍可播放。整套配置没有任何可播放素材时隐藏 Banner 区域。</li>
+<li>同一套轮播可以复用到多个资源位。系统为目标位置匹配同批配置的对应图片。缺图时提示补齐，目标已有配置时提示前往该位置编辑。</li>
+<li>后台沿用一个投放方式入口。当前界面范围收敛为配置与保存，移除了独立门店 Banner 池和配置页内的轮播预览。</li>
+<li>对应 OBJ-01、OBJ-02。策略配置已在原型覆盖，生产候选计算和下发由服务端联测。</li>
+</ul>
+<h3 id="section-4-2" tabindex="-1">REQ-04 曝光后下次上线换图</h3>
+<ul>
+<li>App 按配置顺序正常轮播。指定素材随活动排期生效。每个「按次换图」轮播项在一个 App 会话内使用同一张图，滑动或点回首页继续使用它。</li>
+<li>App 自动采集有效曝光。同一用户、会话、轮播项和素材的曝光上报只推进一次状态。预加载、下发及未达到可见条件的短暂划过不计为有效曝光。</li>
+<li>下次进入新会话时，上一张已曝光才从本轮未曝光候选中按权重选另一张。上一张还未曝光且仍有效时继续保留。投放失效时重新检查候选；全部有效素材已曝光后开下一轮，池里有多张时避开上一轮最后一张。</li>
+<li>权重影响一轮内的抽取顺序。同一用户本轮覆盖各张有效素材，两个素材共用链接时仍独立计入轮换。</li>
+<li>对应 OBJ-02。生产会话边界、埋点、幂等、轮换进度以及跨端一致性由 App 与服务端共同联测。</li>
+</ul>
+<h2 id="section-5" tabindex="-1">5. 落地页表单提交回收</h2>
+<h3 id="section-5-1" tabindex="-1">REQ-05 在埋点详情查看问题与答案</h3>
+<ul>
+<li>运营提供问题、选项、排序、必填规则和成功提示，落地页前端负责开发表单并接入回收。提交记录按落地页关联，保存提交时间以及提交当时的题目与答案快照。</li>
+<li>「落地页埋点数据分析」在基础指标下方新增「表单提交记录」。列表按详情页时间范围筛选，显示提交时间与「查看答案」。查看答案使用右侧抽屉，按填答时顺序展示，选填空值显示「未填写」。</li>
+<li>接入表单的落地页在无记录时显示空态。未接入表单的落地页不显示记录区。本期原型示例包含开店预算、意向开店区域、街道或商圈，均为选填，至少填写一项才可提交。</li>
+<li>访问与提交按落地页归总。需要区分来源时，通过跳转时携带的 Banner 标识关联。表单回收记录本身只展示本期所需的提交时间及问题答案。</li>
+<li>对应 OBJ-02。原型演示表单使用浏览器保存，生产的服务端回收、权限、来源关联和报表数据由落地页前端与服务端联测。</li>
+</ul>
+<h2 id="section-6" tabindex="-1">6. 验收用例</h2>
+<ul>
+<li>AC-01 ／ REQ-01：给旧人群包填写有效手机号、上传二维码并保存，列表与详情一致。更换或确认删除后重新打开，显示最新数据；无效手机号不能保存。</li>
+<li>AC-02 ／ REQ-02：一次选中三个资源位分别上传图片，以同一人群和链接保存。列表生成三条，每条展示对应图片；缺一张图时不能保存。</li>
+<li>AC-03 ／ REQ-03：为人群包 A 排好固定活动与按次换图项。切到人群包 B 时只能选 B 可见素材和全局素材，A 的专属素材不出现在候选中。有活动但无招商计划的用户只看到有效活动。</li>
+<li>AC-04 ／ REQ-03：从一个资源位复用到两个有对应图片的资源位，核对顺序、方式及素材一一对应。缺图或目标已有策略时提示处理。</li>
+<li>AC-05 ／ REQ-04：首次上线抽到 A，同一会话内保持 A。快速划过未曝光时下次保留 A；达到可见条件后连续重报同一曝光，轮换进度只改变一次，下次上线换到本轮未看的 B。</li>
+<li>AC-06 ／ REQ-04：池中素材都曝光后换轮，只剩一张时可继续展示。素材到期、被移除或用户失去资格后，重新计算并跳过空位置。</li>
+<li>AC-07 ／ REQ-05：提交一份仅填写部分选填项的表单后，在详情页筛选对应日期并查看答案。核对问题顺序、未填写项、跨页隔离，以及表单改题后旧答案仍按提交时题目显示。</li>
+</ul>
+<h2 id="section-7" tabindex="-1">7. 上线前确认</h2>
+<ul>
+<li>对齐有效曝光阈值与 App 既有会话定义。原型讨论口径为 App 在前台且素材至少 50% 可见、连续 1 秒，最终以 App 已有埋点规范和联测结果确认。</li>
+<li>确认人群包重叠时的策略合并或优先顺序，以及既有投放的迁移、灰度和回退安排。</li>
+<li>确认表单记录查看权限、保留期限，以及无法关联用户时招商经理的跟进方式。</li>
+<li>上线评审核对 PC 保存与查询、App 多会话轮换、表单入库和按 Banner 归因四段证据。量化指标、实名负责人和发布时间待确认。</li>
+</ul>
+</main>
+<script>
+(() => {
+  const toc = document.getElementById('prd-toc');
+  const search = document.getElementById('toc-search');
+  const trigger = toc.querySelector('summary');
+  const chapters = [...toc.querySelectorAll('.toc-chapter')];
+  const empty = toc.querySelector('.toc-empty');
+  search.hidden = false;
+  window.addEventListener('message', (event) => {
+    if (window.parent === window || event.source !== window.parent ||
+        event.origin !== new URL(location.href).origin ||
+        event.data !== 'kohin-prd-open-directory') return;
+    toc.open = true;
+    search.focus({ preventScroll: true });
+  });
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    const matches = (item) => item.textContent.toLowerCase().includes(query);
+    for (const chapter of chapters) {
+      const heading = chapter.firstElementChild;
+      const children = [...chapter.querySelectorAll('li')];
+      const wholeChapter = matches(heading);
+      for (const child of children) child.hidden = !wholeChapter && !matches(child);
+      chapter.hidden = !wholeChapter && children.every((child) => child.hidden);
+    }
+    empty.hidden = chapters.some((chapter) => !chapter.hidden);
+  });
+  toc.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const heading = document.getElementById(link.hash.slice(1));
+    if (!heading) return;
+    toc.open = false;
+    heading.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', (event) => {
+    if (toc.open && !toc.contains(event.target)) toc.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !toc.open) return;
+    toc.open = false;
+    trigger.focus();
+  });
+})();
+</script>
+</body>
+</html>

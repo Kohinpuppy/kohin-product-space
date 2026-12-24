@@ -59,10 +59,10 @@ function appendMarkdown(container, markdown) {
   }
 }
 
-function renderUpdates(body, updates) {
+function renderUpdates(body, updates, intro) {
   body.classList.add("updates-body");
   body.append(element("h2", "更新记录"));
-  body.append(element("p", "按日期查看需求变更。最新 PRD 和双端原型可从上方标签打开。", "muted"));
+  body.append(element("p", intro || "按日期查看需求变更。最新 PRD 和双端原型可从上方标签打开。", "muted"));
   const entries = element("ol", "", "release-list");
   for (const update of updates) {
     const entry = element("li", "", "release-entry");
@@ -142,7 +142,7 @@ function renderDetail(project) {
     body.replaceChildren();
     body.classList.remove("updates-body");
     if (material.kind === "updates") {
-      renderUpdates(body, project.updates);
+      renderUpdates(body, project.updates, project.updatesIntro);
       return;
     }
     if (!material.url || !/^(https:\/\/|\.\/)/i.test(material.url)) {
@@ -166,7 +166,7 @@ function renderDetail(project) {
     if (material.source) {
       const download = element("a", "下载 Markdown");
       download.href = material.source;
-      download.download = "内容中台-技术预研PRD.md";
+      download.download = material.sourceFilename || "内容中台-技术预研PRD.md";
       actions.append(download);
     }
     const frame = element("iframe", "", "prototype");

@@ -56,18 +56,16 @@
 <input type="search" id="toc-search" aria-label="搜索章节" placeholder="搜索章节" hidden>
 <nav aria-label="PRD 目录"><ul>
 <li class="toc-chapter"><a href="#section-1">1. 本期目标与范围</a></li>
-<li class="toc-chapter"><a href="#section-3">2. AppBanner 素材配置</a><ul><li class="toc-level-3"><a href="#section-3-1">REQ-02 一条素材对应一张图、一个链接</a><ul><li class="toc-level-4"><a href="#section-3-1-1">配置流程</a></li>
-<li class="toc-level-4"><a href="#section-3-1-2">记录关系与异常反馈</a></li></ul></li></ul></li>
-<li class="toc-chapter"><a href="#section-4">3. 投放方式与按次换图</a><ul><li class="toc-level-3"><a href="#section-4-1">REQ-03 按资源位编排轮播，在轮播项配置人群</a><ul><li class="toc-level-4"><a href="#section-4-1-1">后台编排与保存</a></li>
+<li class="toc-chapter"><a href="#section-4">2. 投放方式与按次换图</a><ul><li class="toc-level-3"><a href="#section-4-1">REQ-03 按资源位编排轮播，在轮播项配置人群</a><ul><li class="toc-level-4"><a href="#section-4-1-1">后台编排与保存</a></li>
 <li class="toc-level-4"><a href="#section-4-1-2">选材范围与播放范围</a></li>
 <li class="toc-level-4"><a href="#section-4-1-3">跨资源位复用</a></li></ul></li>
 <li class="toc-level-3"><a href="#section-4-2">REQ-04 曝光后下次上线换图</a><ul><li class="toc-level-4"><a href="#section-4-2-1">会话内展示与曝光</a></li>
 <li class="toc-level-4"><a href="#section-4-2-2">新会话选图判断</a></li></ul></li></ul></li>
-<li class="toc-chapter"><a href="#section-5">4. 落地页表单回收与埋点分析</a><ul><li class="toc-level-3"><a href="#section-5-1">REQ-05 查询表单提交与用户信息</a><ul><li class="toc-level-4"><a href="#section-5-1-1">提交记录与身份判断</a></li>
+<li class="toc-chapter"><a href="#section-5">3. 落地页表单回收与埋点分析</a><ul><li class="toc-level-3"><a href="#section-5-1">REQ-05 查询表单提交与用户信息</a><ul><li class="toc-level-4"><a href="#section-5-1-1">提交记录与身份判断</a></li>
 <li class="toc-level-4"><a href="#section-5-1-2">后台查询和查看答案</a></li></ul></li>
 <li class="toc-level-3"><a href="#section-5-2">REQ-06 微信到访、分享来源与 Excel</a><ul><li class="toc-level-4"><a href="#section-5-2-1">分享到到访的判断路径</a></li>
 <li class="toc-level-4"><a href="#section-5-2-2">统计与导出交互</a></li></ul></li></ul></li>
-<li class="toc-chapter"><a href="#section-7">5. 上线前确认</a></li>
+<li class="toc-chapter"><a href="#section-7">4. 上线前确认</a></li>
 </ul></nav>
 <p class="toc-empty" role="status" hidden>没有匹配的章节</p>
 </div>
@@ -83,21 +81,7 @@
 <li><strong>涉及页面。</strong> AppBanner 列表、素材配置与投放方式覆盖小橙日记首页、扫码上称页、服务小结。落地页数据沿用线上卡片列表、筛选、分页及已有埋点分析，本期增加表单、微信到访与详情导出。</li>
 <li><strong>本期边界。</strong> 人群包继续作为已有的圈选方式。独立门店 Banner 池、投放方式里的轮播预览、权重及其影响预览均已移除。跨落地页对比和报表改版暂缓。</li>
 </ul>
-<h2 id="section-3" tabindex="-1">2. AppBanner 素材配置</h2>
-<h3 id="section-3-1" tabindex="-1">REQ-02 一条素材对应一张图、一个链接</h3>
-<h4 id="section-3-1-1" tabindex="-1">配置流程</h4>
-<ol>
-<li>招商运营先登记落地页 URL，随后从「AppBanner → 新建 Banner」配置素材。</li>
-<li>「资源位类型」使用单选下拉。选定后填写资源位内容，上传这一位置的图片，填写目标链接和投放起止时间。右侧按所选资源位预览素材。</li>
-<li>保存后生成一条素材记录。「资源位内容」列显示 Banner 名称。运营从「投放方式」选择素材、编排顺序并指定投放人群。</li>
-</ol>
-<h4 id="section-3-1-2" tabindex="-1">记录关系与异常反馈</h4>
-<ul>
-<li>一条素材包含资源位、名称、图片、目标链接和有效期。人群配置集中在轮播项。多个素材可共用同一目标链接，各自保留素材标识。</li>
-<li>名称、资源位、图片、目标链接及起止时间为保存校验项。结束时间须晚于开始时间。缺图或上传失败时提示重选并保留已填内容。</li>
-<li>编辑从对应列表行进入，已建素材的资源位固定，详情提供信息与修改记录。历史权重不参与投放计算。</li>
-</ul>
-<h2 id="section-4" tabindex="-1">3. 投放方式与按次换图</h2>
+<h2 id="section-4" tabindex="-1">2. 投放方式与按次换图</h2>
 <h3 id="section-4-1" tabindex="-1">REQ-03 按资源位编排轮播，在轮播项配置人群</h3>
 <h4 id="section-4-1-1" tabindex="-1">后台编排与保存</h4>
 <ol>
@@ -114,7 +98,7 @@
 </ul>
 <h4 id="section-4-1-3" tabindex="-1">跨资源位复用</h4>
 <ul>
-<li>既有成组素材仍可使用「复用到其他资源位」，随策略带上原轮播项的名称、投放人群、顺序和展示方式，并匹配目标位置的对应素材。新建素材按单资源位保存，可在目标资源位分别选择素材、编排轮播。</li>
+<li>既有成组素材仍可使用「复用到其他资源位」，随策略带上原轮播项的名称、投放人群、顺序和展示方式，并匹配目标位置的对应素材。可在目标资源位分别选择素材、编排轮播。</li>
 <li>目标位置缺对应图或已有轮播配置时提示具体位置，保留原配置。所选位置全部通过才写入草稿，随后点击「保存」生效。</li>
 </ul>
 <h3 id="section-4-2" tabindex="-1">REQ-04 曝光后下次上线换图</h3>
@@ -122,7 +106,7 @@
 <ul>
 <li>每个「按次换图」轮播项在一次 App 会话中使用同一张图。自动轮播、手动滑动以及同一会话内离开再回到页面，继续用这张图。素材失去投放资格时按当前可用素材重新判断。</li>
 <li>App 自动采集有效曝光，依据真实可见情况判断。下发、预加载、页面未进入前台、快速划过而未达到可见条件时，均不推进轮换。同一用户在同一会话看到同一个轮播项的同一素材，多次上报只记一次轮换进度。</li>
-<li>轮换进度按用户、资源位及轮播项记录，以素材 ID 判断本轮是否看过。同一链接下的不同图片各自计算。具体会话切分规则与可见阈值见第 5 节。</li>
+<li>轮换进度按用户、资源位及轮播项记录，以素材 ID 判断本轮是否看过。同一链接下的不同图片各自计算。具体会话切分规则与可见阈值见第 4 节。</li>
 </ul>
 <h4 id="section-4-2-2" tabindex="-1">新会话选图判断</h4>
 <div class="prd-table-scroll"><table class="prd-rule-table"><thead><tr><th scope="col">进入新会话时的状态</th><th scope="col">处理结果</th></tr></thead>
@@ -136,9 +120,9 @@
 </tbody></table></div>
 <ul>
 <li>例如首次抽到 A，快速划过后再次上线仍用 A。A 有效曝光后，下次在 B、C 中随机选一张。若 B 已到期，直接选 C。整轮结束后再开启下一轮。</li>
-<li>同一会话内重复曝光不会提前切图，旧权重不参与抽取。对于新加素材、跨设备和重新登录后的轮换状态，按第 5 节待定口径联测。</li>
+<li>同一会话内重复曝光不会提前切图，旧权重不参与抽取。对于新加素材、跨设备和重新登录后的轮换状态，按第 4 节待定口径联测。</li>
 </ul>
-<h2 id="section-5" tabindex="-1">4. 落地页表单回收与埋点分析</h2>
+<h2 id="section-5" tabindex="-1">3. 落地页表单回收与埋点分析</h2>
 <h3 id="section-5-1" tabindex="-1">REQ-05 查询表单提交与用户信息</h3>
 <h4 id="section-5-1-1" tabindex="-1">提交记录与身份判断</h4>
 <ul>
@@ -169,7 +153,7 @@
 <li>「导出 Excel」使用当前落地页和最近一次已应用的查询结果。只修改时间框时，先查询或刷新再导出。工作簿包括指标概览、用户类型、访次、停留时长、进入退出、滚动深度、滚动情况、按钮、区块、表单及字段说明。无记录时保留工作表和表头，按字段说明区分数值为零与没有可用数据。</li>
 <li>Excel 概览包含名称、批次、短链接、查询起止时间、微信去重总人数及各来源人数。「字段说明」列出含义和单位，日期、访客数／访问量、比例、时长及文本按相应含义输出，页面和导出使用同一统计范围。</li>
 </ul>
-<h2 id="section-7" tabindex="-1">5. 上线前确认</h2>
+<h2 id="section-7" tabindex="-1">4. 上线前确认</h2>
 <div class="prd-table-scroll"><table class="prd-rule-table"><thead><tr><th scope="col">待确认事项</th><th scope="col">联测重点与责任方</th></tr></thead>
 <tbody>
 <tr><th scope="row">人群包交叉与重复素材</th><td>招商运营和 App／服务端确认同时命中多条轮播项且引用同一素材时的展示规则。轮播项按同一资源位的配置顺序判断。</td></tr>

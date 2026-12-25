@@ -213,11 +213,10 @@ window.portfolioProjects = [
         "title": "Banner 素材与投放配置调整",
         "scope": "PC 原型 · PRD",
         "changes": [
-          "Banner 恢复资源位单选下拉。一条素材对应一个资源位、一张图和一个目标链接，移除素材配置里的目标人群。",
           "投放方式按资源位统一编排，投放人群下沉到每条轮播项。同一套轮播可配置全局活动和人群包定向招商，素材按资源位共用。",
           "轮播项标题右侧集中放置排序和删除操作，字段按「名称 → 投放人群 → 展示方式 → 素材」排列，窄窗口自动换行。"
         ],
-        "checks": "已在本地原型验证素材新建、轮播配置保存、旧配置迁移及不同宽度的显示。"
+        "checks": "已验证按轮播项指定人群、配置保存、旧配置迁移及不同宽度的显示。"
       },
       {
         "date": "2026-12-24",
@@ -227,7 +226,7 @@ window.portfolioProjects = [
           "AppBanner 按人群包和资源位配置，移除权重列、调整权重入口和门店影响概率预览。按次换图采用等概率、轮内去重。",
           "保留落地页数据原界面，在详情页增加表单提交记录和问题答案查看。补齐详情页原有分析和 Excel 字段。表单记录识别站内 App、小程序及微信链接来源，保留用户名称和用户手机号。"
         ],
-        "checks": "PRD §2–4 已细化素材配置、投放判断、表单来源及报表导出规则。上线前待确认的口径集中在 §5。"
+        "checks": "PRD §2–3 说明投放判断、表单来源及报表导出规则。上线前待确认的口径集中在 §4。"
       }
     ],
     "materials": [
@@ -237,8 +236,8 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html?v=slot-audience",
-        "source": "./investment-management/prd.md?v=slot-audience",
+        "url": "./investment-management/prd.html?v=delivery-update",
+        "source": "./investment-management/prd.md?v=delivery-update",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true

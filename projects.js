@@ -209,6 +209,17 @@ window.portfolioProjects = [
     "updatesIntro": "按日期查看需求变更。可从上方标签查看 PRD 和 PC 端原型。",
     "updates": [
       {
+        "date": "2026-12-25",
+        "title": "Banner 素材与投放配置调整",
+        "scope": "PC 原型 · PRD",
+        "changes": [
+          "Banner 恢复资源位单选下拉。一条素材对应一个资源位、一张图和一个目标链接，移除素材配置里的目标人群。",
+          "投放方式按资源位统一编排，投放人群下沉到每条轮播项。同一套轮播可配置全局活动和人群包定向招商，素材按资源位共用。",
+          "轮播项标题右侧集中放置排序和删除操作，字段按「名称 → 投放人群 → 展示方式 → 素材」排列，窄窗口自动换行。"
+        ],
+        "checks": "已在本地原型验证素材新建、轮播配置保存、旧配置迁移及不同宽度的显示。"
+      },
+      {
         "date": "2026-12-24",
         "title": "招商管理优化 v2.0 需求基线",
         "scope": "PC · App · PRD",
@@ -226,15 +237,15 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html?v=business-rules",
-        "source": "./investment-management/prd.md?v=business-rules",
+        "url": "./investment-management/prd.html?v=slot-audience",
+        "source": "./investment-management/prd.md?v=slot-audience",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true
       },
       {
         "label": "PC 端原型",
-        "url": "./investment-management/pc.html?v=landing-detail-fields",
+        "url": "./investment-management/pc.html?v=slot-audience",
         "kind": "owned-prototype",
         "downloadFilename": "招商管理优化v2.0.html"
       }

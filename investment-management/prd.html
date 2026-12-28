@@ -47,6 +47,10 @@
 .prd-rule-table :is(th, td) { vertical-align: top; padding: 9px 12px; border: 1px solid var(--line); text-align: start; }
 .prd-rule-table thead { background: var(--tint); }
 .prd-rule-table tbody th { width: 35%; font-weight: 600; }
+.prd-notice-example { max-width: 32rem; margin-block: 12px 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; }
+.prd-notice-example pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.prd-notice-example summary { display: block; cursor: pointer; padding-block: 10px; margin-block-start: 8px; border-block-start: 1px solid var(--line); color: var(--accent); }
+.prd-notice-example summary::-webkit-details-marker { display: none; }
 </style>
 </head>
 <body class="prd-document">
@@ -64,7 +68,8 @@
 <li class="toc-chapter"><a href="#section-5">3. 落地页表单回收与埋点分析</a><ul><li class="toc-level-3"><a href="#section-5-1">REQ-05 查询表单提交与用户信息</a><ul><li class="toc-level-4"><a href="#section-5-1-1">提交记录与身份判断</a></li>
 <li class="toc-level-4"><a href="#section-5-1-2">后台查询和查看答案</a></li></ul></li>
 <li class="toc-level-3"><a href="#section-5-2">REQ-06 微信到访、分享来源与 Excel</a><ul><li class="toc-level-4"><a href="#section-5-2-1">分享到到访的判断路径</a></li>
-<li class="toc-level-4"><a href="#section-5-2-2">统计与导出交互</a></li></ul></li></ul></li>
+<li class="toc-level-4"><a href="#section-5-2-2">统计与导出交互</a></li></ul></li>
+<li class="toc-level-3"><a href="#section-5-3">REQ-07 落地页表单提交钉钉通知</a><ul><li class="toc-level-4"><a href="#section-5-3-1">触发与接收人</a></li><li class="toc-level-4"><a href="#section-5-3-2">钉钉列表预览与纯文本详情</a></li><li class="toc-level-4"><a href="#section-5-3-3">通知文案示例</a></li></ul></li></ul></li>
 <li class="toc-chapter"><a href="#section-7">4. 上线前确认</a></li>
 </ul></nav>
 <p class="toc-empty" role="status" hidden>没有匹配的章节</p>
@@ -72,7 +77,7 @@
 </details>
 <main class="prd-content">
 <h1>招商管理优化 PRD v2.0</h1>
-<p>版本 v2.0 ｜ 整理日期 2026-12-25 ｜ 适用端 PC 后台、App、招商落地页 ｜ 状态 产品评审稿</p>
+<p>版本 v2.0 ｜ 整理日期 2026-12-28 ｜ 适用端 PC 后台、App、招商落地页、钉钉 ｜ 状态 产品评审稿</p>
 <p>本文以当前原型、线上落地页详情和已确认的业务规则为基线。PC 原型展示配置、查询与导出的交互。真实投放、曝光、表单回收与归因由各端联测确认。</p>
 <h2 id="section-1" tabindex="-1">1. 本期目标与范围</h2>
 <ul>
@@ -153,6 +158,39 @@
 <li>「导出 Excel」使用当前落地页和最近一次已应用的查询结果。只修改时间框时，先查询或刷新再导出。工作簿包括指标概览、用户类型、访次、停留时长、进入退出、滚动深度、滚动情况、按钮、区块、表单及字段说明。无记录时保留工作表和表头，按字段说明区分数值为零与没有可用数据。</li>
 <li>Excel 概览包含名称、批次、短链接、查询起止时间、微信去重总人数及各来源人数。「字段说明」列出含义和单位，日期、访客数／访问量、比例、时长及文本按相应含义输出，页面和导出使用同一统计范围。</li>
 </ul>
+<h3 id="section-5-3" tabindex="-1">REQ-07 落地页表单提交钉钉通知</h3>
+<h4 id="section-5-3-1" tabindex="-1">触发与接收人</h4>
+<ul>
+<li>表单成功保存后，立即为该笔提交向对应运营经理发送一条钉钉工作通知。按提交记录去重，同一笔提交只对应一条通知。</li>
+<li>系统根据本次访问关联的人群包，读取「人群包管理」中指定的运营经理，并匹配企业钉钉账号。多个 Banner 共用一个落地页时，以本次访问关联的投放人群包为准。微信好友或朋友圈分享链接沿用原投放归属。</li>
+<li>无法确定人群包、找不到对应运营经理或钉钉账号，或通知未送达时，表单照常回收。运营经理可在「落地页数据 → 查看详情 → 表单提交记录」查看，需要排查时反馈给项目团队。</li>
+</ul>
+<h4 id="section-5-3-2" tabindex="-1">钉钉列表预览与纯文本详情</h4>
+<ul>
+<li>单条通知在移动端最多显示 1 行标题、5 行正文和 1 行「查看详情」。正文按手机实际显示行数计算，自动换行占用行数，第 6 行起折叠。预览里的超长内容以「…」截断。</li>
+<li>预览优先展示落地页名称、提交时间、来源和完整手机号。剩余空间按表单顺序展示已填写的关键答案，例如开店预算和意向区域。</li>
+<li>点击「查看详情」在钉钉内阅读纯文本。详情显示落地页名称、提交时间、来源、用户名称、完整手机号，以及按提交时题目顺序排列的全部问题和答案。预览中折叠的内容在详情里完整展示。</li>
+<li>手机号取该笔提交关联的用户手机号，有值时展示完整号码，缺失时显示「未获取」。用户名称缺失显示「—」，选填题留空显示「未填写」。</li>
+</ul>
+<h4 id="section-5-3-3" tabindex="-1">通知文案示例</h4>
+<div class="prd-notice-example">
+<pre>【招商表单】收到一条新提交
+落地页：辽宁鞍山招商 · 首页 Banner
+提交：12 月 28 日 14:32 · 站内 App
+手机号：{{完整手机号}}
+开店预算：5–10 万
+意向区域：铁西区</pre>
+<details><summary>查看详情</summary><pre>落地页：20261127辽宁鞍山招商_首页banner
+提交时间：2026-12-28 14:32
+来源：站内 App
+用户名称：示例用户 A
+手机号：{{完整手机号}}
+
+顾客填写内容
+您的开店预算：5–10 万
+您的意向开店区域：铁西区
+街道或商圈：未填写</pre></details>
+</div>
 <h2 id="section-7" tabindex="-1">4. 上线前确认</h2>
 <div class="prd-table-scroll"><table class="prd-rule-table"><thead><tr><th scope="col">待确认事项</th><th scope="col">联测重点与责任方</th></tr></thead>
 <tbody>

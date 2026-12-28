@@ -213,12 +213,12 @@ window.portfolioProjects = [
         "title": "Banner 投放配置与落地页钉钉通知",
         "scope": "PC 原型 · PRD",
         "changes": [
-          "投放方式按资源位统一编排，投放人群下沉到每条轮播项。同一套轮播可配置全局活动和人群包定向招商，素材按资源位共用。",
-          "轮播项标题右侧集中放置排序和删除操作，字段按「名称 → 投放人群 → 展示方式 → 素材」排列，窄窗口自动换行。",
+          "投放方式按资源位统一编排，每条轮播项独立设置投放人群和时间。投放时间放在素材之后，支持长期投放或指定起止时间。",
+          "优化轮播配置排版。资源位选择与添加轮播项同排，空资源位默认展开一条可填写的轮播项，未填写的空项不会保存。",
           "新增落地页表单提交通知需求。提交成功后按人群包向指定运营经理发送钉钉通知，通知展示完整手机号，可在钉钉内查看纯文本问题与答案。",
           "钉钉移动端列表预览控制为 1 行标题、最多 5 行正文和 1 行「查看详情」。"
         ],
-        "checks": "轮播项操作已在 PC 原型验证。钉钉通知触发、接收人规则及文案见 PRD REQ-07。"
+        "checks": "已在 PC 原型验证轮播项默认展开、排期校验、旧配置迁移和不同宽度下的排版。钉钉通知需求及文案见 PRD REQ-07。"
       },
       {
         "date": "2026-12-24",
@@ -238,15 +238,15 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html?v=form-dingtalk-20261228",
-        "source": "./investment-management/prd.md?v=form-dingtalk-20261228",
+        "url": "./investment-management/prd.html?v=slot-schedule-20261228",
+        "source": "./investment-management/prd.md?v=slot-schedule-20261228",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true
       },
       {
         "label": "PC 端原型",
-        "url": "./investment-management/pc.html?v=slot-audience",
+        "url": "./investment-management/pc.html?v=slot-schedule-20261228",
         "kind": "owned-prototype",
         "downloadFilename": "招商管理优化v2.0.html"
       }

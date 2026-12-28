@@ -214,6 +214,7 @@ window.portfolioProjects = [
         "scope": "PC 原型 · PRD",
         "changes": [
           "投放方式按资源位统一编排，每条轮播项独立设置投放人群和时间。投放时间放在素材之后，支持长期投放或指定起止时间。空资源位默认展开一条可填写的轮播项，未填写的空项不保存。",
+          "新增「每日服务小结」Banner 分发。新建 Banner 时可选择「每日服务小结」资源位并配置素材与跳转链接，在「投放方式」中为该资源位单独配置轮播、投放人群和时间，符合条件的素材展示在 App 的每日服务小结页。",
           "新增落地页表单提交通知需求。提交成功后按人群包向指定运营经理发送钉钉通知，通知展示完整手机号，可在钉钉内查看纯文本问题与答案。钉钉移动端列表预览控制为 1 行标题、最多 5 行正文和 1 行「查看详情」。"
         ],
         "checks": "钉钉通知需求及文案见 PRD REQ-07。"
@@ -236,8 +237,8 @@ window.portfolioProjects = [
       },
       {
         "label": "PRD",
-        "url": "./investment-management/prd.html?v=slot-schedule-20261228",
-        "source": "./investment-management/prd.md?v=slot-schedule-20261228",
+        "url": "./investment-management/prd.html?v=service-summary-delivery-20261228",
+        "source": "./investment-management/prd.md?v=service-summary-delivery-20261228",
         "sourceFilename": "招商管理优化PRDv2.0.md",
         "kind": "document",
         "directory": true
